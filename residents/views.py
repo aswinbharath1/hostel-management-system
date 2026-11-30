@@ -529,3 +529,29 @@ def resident_my_room(request):
         'residents/my_room.html',
         context
     )
+
+@login_required
+def resident_stay_details(request):
+    if request.user.role != User.Role.RESIDENT:
+        return redirect('auth')
+
+    if not request.user.profile_completed:
+        return redirect('complete_profile')
+
+    allocations = Allocation.objects.filter(
+        resident=request.user
+    ).select_related(
+        'bed',
+        'bed__room',
+        'bed__room__floor',
+        'bed__room__floor__building'
+    ).order_by('-allocated_on')
+
+    active_allocation = allocations.filter(is_active=True).first()
+    past_allocations = allocations.filter(is_active=False)
+
+    return render(request, 'residents/stay_details.html', {
+        'active_allocation': active_allocation,
+        'past_allocations': past_allocations,
+        'total_stays': allocations.count(),
+    })
