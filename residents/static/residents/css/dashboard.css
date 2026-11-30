@@ -4650,3 +4650,102 @@ html[data-theme="dark"] .resident-page-content hr,
 html[data-theme="dark"] .resident-page-content [class*="border"] {
     border-color: #303b51 !important;
 }
+
+
+
+/* Final contrast fix: enforce readable foregrounds against dark surfaces.
+   These rules intentionally come last to beat older page-specific light-theme styles. */
+html[data-theme="dark"] .resident-page-content :is(
+    h1,h2,h3,h4,h5,h6,p,label,strong,b,span,small,td,th,dt,dd,li,
+    .profile-overview-info,.profile-info-item,.profile-info-item *,
+    .profile-card-heading,.profile-card-heading *,
+    .profile-info-list,.profile-info-list *,
+    .profile-additional-card,.profile-additional-card *,
+    .payments-panel-heading,.payments-panel-heading *,
+    .payments-table,.payments-table *,
+    .complaint-section-heading,.complaint-section-heading *,
+    .complaint-history-heading,.complaint-history-heading *,
+    .resident-complaint-card,.resident-complaint-card *,
+    .profile-modal-section,.profile-modal-section *,
+    .profile-modal-subtitle,.profile-field-hint
+) {
+    color: #edf2ff !important;
+}
+html[data-theme="dark"] .resident-page-content :is(
+    .text-muted,.text-secondary,.form-text,.profile-eyebrow,
+    .profile-modal-subtitle,.profile-field-hint,.payments-eyebrow,
+    .resident-complaint-meta,.complaint-response-title,
+    .profile-overview-info small,.profile-info-item span,
+    .profile-info-item small,.profile-card-heading p
+) {
+    color: #aab6ce !important;
+}
+html[data-theme="dark"] .resident-page-content :is(a:not(.btn),.profile-edit-button,.payment-receipt-link) {
+    color: #a99cff !important;
+}
+html[data-theme="dark"] .dashboard-wrapper .sidebar,
+html[data-theme="dark"] .dashboard-wrapper aside.sidebar,
+html[data-theme="dark"] .dashboard-wrapper .sidebar-brand,
+html[data-theme="dark"] .dashboard-wrapper .resident-sidebar-brand,
+html[data-theme="dark"] .dashboard-wrapper .sidebar-bottom,
+html[data-theme="dark"] .dashboard-wrapper .resident-sidebar-bottom {
+    background: #141b2b !important;
+    color: #edf2ff !important;
+    border-color: #303b51 !important;
+}
+html[data-theme="dark"] .dashboard-wrapper .sidebar-menu a,
+html[data-theme="dark"] .dashboard-wrapper .sidebar-menu a span,
+html[data-theme="dark"] .dashboard-wrapper .sidebar-menu a i,
+html[data-theme="dark"] .dashboard-wrapper .resident-sidebar-label,
+html[data-theme="dark"] .dashboard-wrapper .resident-sidebar-help,
+html[data-theme="dark"] .dashboard-wrapper .resident-sidebar-help * {
+    color: #aab6ce !important;
+}
+html[data-theme="dark"] .dashboard-wrapper .sidebar-menu a:hover,
+html[data-theme="dark"] .dashboard-wrapper .sidebar-menu a.active {
+    background: #302d55 !important;
+    color: #f4f2ff !important;
+}
+html[data-theme="dark"] .dashboard-wrapper .sidebar-menu a.active span,
+html[data-theme="dark"] .dashboard-wrapper .sidebar-menu a.active i {
+    color: #f4f2ff !important;
+}
+html[data-theme="dark"] .resident-top-navbar .resident-theme-toggle,
+html[data-theme="dark"] .resident-top-navbar .resident-notification-link,
+html[data-theme="dark"] .resident-top-navbar .resident-sidebar-toggle,
+html[data-theme="dark"] .resident-top-navbar .resident-user-avatar {
+    background: #202a3d !important;
+    color: #edf2ff !important;
+    border: 1px solid #39465f !important;
+}
+html[data-theme="dark"] .resident-top-navbar .resident-user-details,
+html[data-theme="dark"] .resident-top-navbar .resident-user-details *,
+html[data-theme="dark"] .resident-top-navbar .resident-profile-chevron {
+    color: #aab6ce !important;
+}
+html[data-theme="dark"] .resident-page-content .profile-overview-card .profile-overview-info h2,
+html[data-theme="dark"] .resident-page-content .profile-info-card .profile-card-heading h3,
+html[data-theme="dark"] .resident-page-content .profile-additional-card h3,
+html[data-theme="dark"] .resident-page-content .profile-info-item strong,
+html[data-theme="dark"] .resident-page-content .profile-info-item p,
+html[data-theme="dark"] .resident-page-content .profile-info-item div {
+    color: #edf2ff !important;
+}
+html[data-theme="dark"] .resident-page-content .profile-info-item {
+    background: #1b2435 !important;
+    border-color: #303b51 !important;
+}
+html[data-theme="dark"] .resident-page-content .profile-modal-section,
+html[data-theme="dark"] .resident-page-content .profile-modal-section h4,
+html[data-theme="dark"] .resident-page-content .profile-modal-section label {
+    color: #edf2ff !important;
+}
+html[data-theme="dark"] .resident-page-content .resident-stay-badge.active,
+html[data-theme="dark"] .resident-page-content .profile-completion-tag {
+    color: #a7f3c5 !important;
+    background: #173b2c !important;
+}
+html[data-theme="dark"] .resident-page-content .badge.bg-success,
+html[data-theme="dark"] .resident-page-content .badge.bg-info {
+    color: #edf2ff !important;
+}
