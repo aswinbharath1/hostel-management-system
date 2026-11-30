@@ -18,6 +18,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 from reservations.models import Reservation
 from payments.models import RentAdvance
+from residents.models import VacateRequest
 from payments.services import create_first_month_fee
 from payments.models import Fee, Payment
 from django.db.models import Sum
@@ -307,7 +308,6 @@ def allocate_bed(request):
 
 
 @login_required
-@require_POST
 def vacate_bed(request, allocation_id):
     User = get_user_model()
 
@@ -315,26 +315,178 @@ def vacate_bed(request, allocation_id):
         return redirect('auth')
 
     allocation = get_object_or_404(
-        Allocation,
+        Allocation.objects.select_related('resident', 'bed', 'bed__room'),
         id=allocation_id,
         is_active=True
     )
-
-    allocation.is_active = False
-    allocation.vacated_on = timezone.localdate()
-    allocation.save(update_fields=['is_active', 'vacated_on'])
-
-    resident_name = (
-    allocation.resident.full_name
-    or allocation.resident.username
+    advance = RentAdvance.objects.filter(
+        allocation=allocation,
+        is_paid=True
+    ).first()
+    fees = Fee.objects.filter(allocation=allocation).order_by('period_start')
+    outstanding_rent = sum(
+        (fee.balance for fee in fees),
+        Decimal('0.00')
     )
+    advance_remaining = advance.remaining_amount if advance else Decimal('0.00')
 
-    messages.success(
-        request,
-        f'{resident_name} has vacated the bed successfully.'
+    if request.method == 'POST':
+        choice = request.POST.get('settlement_choice')
+        refund_confirmed = request.POST.get('refund_confirmed') == 'yes'
+        refund_method = request.POST.get('refund_method', '').strip()
+        valid_choices = [
+            RentAdvance.SettlementChoice.REFUND,
+            RentAdvance.SettlementChoice.DEDUCT_REFUND,
+            RentAdvance.SettlementChoice.ADJUSTMENT,
+        ]
+
+        if not advance:
+            messages.error(request, 'No paid advance was found for this allocation. Please review the advance record before vacating.')
+        elif choice not in valid_choices:
+            messages.error(request, 'Please select a valid advance settlement option.')
+        elif choice == RentAdvance.SettlementChoice.REFUND and not refund_confirmed:
+            messages.error(request, 'Confirm that the advance has actually been refunded before completing vacating.')
+        elif choice == RentAdvance.SettlementChoice.REFUND and refund_method not in ['CASH', 'UPI', 'BANK_TRANSFER']:
+            messages.error(request, 'Select the refund method.')
+        elif choice == RentAdvance.SettlementChoice.ADJUSTMENT and advance_remaining > outstanding_rent:
+            messages.error(request, 'The advance is greater than the outstanding rent. Choose “Deduct rent and refund balance” to settle the remainder.')
+        elif choice == RentAdvance.SettlementChoice.DEDUCT_REFUND and (advance_remaining - min(advance_remaining, outstanding_rent) > 0 and (not refund_confirmed or refund_method not in ['CASH', 'UPI', 'BANK_TRANSFER'])):
+            messages.error(request, 'Confirm the actual refund and select its method for the remaining advance.')
+        else:
+            try:
+                with transaction.atomic():
+                    locked_allocation = Allocation.objects.select_for_update().get(
+                        id=allocation_id,
+                        is_active=True
+                    )
+                    locked_advance = RentAdvance.objects.select_for_update().get(
+                        allocation=locked_allocation,
+                        is_paid=True
+                    )
+                    remaining = locked_advance.remaining_amount
+                    locked_fees = list(
+                        Fee.objects.select_for_update()
+                        .filter(allocation=locked_allocation)
+                        .order_by('period_start')
+                    )
+                    rent_due = sum((fee.balance for fee in locked_fees), Decimal('0.00'))
+                    adjusted = Decimal('0.00')
+
+                    if choice in [
+                        RentAdvance.SettlementChoice.DEDUCT_REFUND,
+                        RentAdvance.SettlementChoice.ADJUSTMENT,
+                    ]:
+                        adjusted = min(remaining, rent_due)
+                        amount_to_apply = adjusted
+                        for fee in locked_fees:
+                            if amount_to_apply <= 0:
+                                break
+                            fee_balance = fee.balance
+                            if fee_balance <= 0:
+                                continue
+                            payment_amount = min(amount_to_apply, fee_balance)
+                            Payment.objects.create(
+                                fee=fee,
+                                amount=payment_amount,
+                                payment_method=Payment.PaymentMethod.ADVANCE_ADJUSTMENT,
+                                received_by=request.user,
+                                notes=f'Adjusted from rent advance #{locked_advance.id} during vacating.'
+                            )
+                            amount_to_apply -= payment_amount
+                        locked_advance.adjusted_amount += adjusted
+
+                    refund_amount = remaining - adjusted
+                    if choice == RentAdvance.SettlementChoice.REFUND:
+                        refund_amount = remaining
+                    if choice == RentAdvance.SettlementChoice.ADJUSTMENT and refund_amount != 0:
+                        raise ValidationError('The advance cannot be fully adjusted against the outstanding rent.')
+
+                    if refund_amount > 0:
+                        if not refund_confirmed:
+                            raise ValidationError('Confirm that the refund has actually been transferred.')
+                        locked_advance.refunded_amount += refund_amount
+                        locked_advance.notes = (
+                            (locked_advance.notes + '\n') if locked_advance.notes else ''
+                        ) + f'Refund of ₹{refund_amount} recorded as {refund_method} on {timezone.localdate()}.'
+
+                    locked_advance.settlement_choice = choice
+                    locked_advance.settled_on = (
+                        timezone.localdate()
+                        if locked_advance.remaining_amount == 0
+                        else None
+                    )
+                    locked_advance.received_by = locked_advance.received_by or request.user
+                    locked_advance.save(update_fields=[
+                        'adjusted_amount', 'refunded_amount', 'settlement_choice',
+                        'settled_on', 'notes', 'received_by'
+                    ])
+
+                    locked_allocation.is_active = False
+                    locked_allocation.vacated_on = timezone.localdate()
+                    locked_allocation.save(update_fields=['is_active', 'vacated_on'])
+
+                resident_name = allocation.resident.full_name or allocation.resident.username
+                messages.success(request, f'{resident_name} vacated successfully. Advance adjustment: ₹{adjusted:.2f}; refund recorded: ₹{refund_amount:.2f}.')
+                return redirect('warden_allocation_list')
+
+            except (ValidationError, IntegrityError, RentAdvance.DoesNotExist) as error:
+                messages.error(request, str(error) or 'Unable to complete the settlement. Please refresh and try again.')
+
+    context = {
+        'allocation': allocation,
+        'advance': advance,
+        'advance_remaining': advance_remaining,
+        'outstanding_rent': outstanding_rent,
+        'refund_methods': [
+            ('CASH', 'Cash'),
+            ('UPI', 'UPI'),
+            ('BANK_TRANSFER', 'Bank Transfer'),
+        ],
+        'settlement_choices': RentAdvance.SettlementChoice.choices,
+    }
+    return render(request, 'wardens/vacate_bed.html', context)
+
+
+@login_required
+def vacate_request_list(request):
+    User = get_user_model()
+    if request.user.role != User.Role.WARDEN:
+        return redirect('auth')
+    vacate_requests = VacateRequest.objects.select_related(
+        'allocation', 'allocation__resident', 'allocation__bed',
+        'allocation__bed__room', 'reviewed_by'
+    ).order_by('status', '-created_at')
+    return render(request, 'wardens/vacate_requests.html', {
+        'vacate_requests': vacate_requests,
+    })
+
+
+@login_required
+@require_POST
+def review_vacate_request(request, request_id):
+    User = get_user_model()
+    if request.user.role != User.Role.WARDEN:
+        return redirect('auth')
+    vacate_request = get_object_or_404(
+        VacateRequest.objects.select_related('allocation'),
+        id=request_id,
+        status=VacateRequest.Status.PENDING
     )
-
-    return redirect('warden_allocation_list')
+    action = request.POST.get('action')
+    if action == 'approve':
+        vacate_request.status = VacateRequest.Status.APPROVED
+        message = 'Vacate request approved. Complete the advance settlement from Room Allocation.'
+    elif action == 'reject':
+        vacate_request.status = VacateRequest.Status.REJECTED
+        message = 'Vacate request rejected.'
+    else:
+        messages.error(request, 'Invalid action.')
+        return redirect('warden_vacate_requests')
+    vacate_request.reviewed_by = request.user
+    vacate_request.reviewed_at = timezone.now()
+    vacate_request.save(update_fields=['status', 'reviewed_by', 'reviewed_at'])
+    messages.success(request, message)
+    return redirect('warden_vacate_requests')
 
 
 
