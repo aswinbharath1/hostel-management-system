@@ -4492,3 +4492,58 @@ html[data-theme="dark"] .resident-stay-note { background:var(--resident-surface-
     .resident-stay-panel-heading { flex-direction:column; }
     .resident-stay-actions .btn { width:100%; }
 }
+
+
+
+/* Resident pages with component-specific white backgrounds */
+html[data-theme="dark"] .resident-profile-page .profile-overview-card,
+html[data-theme="dark"] .resident-profile-page .profile-info-card,
+html[data-theme="dark"] .resident-profile-page .profile-additional-card,
+html[data-theme="dark"] .resident-payments-page .payments-panel,
+html[data-theme="dark"] .resident-complaints-page .complaint-form-card,
+html[data-theme="dark"] .resident-complaints-page .complaint-history-section,
+html[data-theme="dark"] .resident-complaints-page .resident-complaint-card,
+html[data-theme="dark"] .resident-complaints-page .complaint-response-box,
+html[data-theme="dark"] .resident-complaints-page .complaint-empty-state,
+html[data-theme="dark"] .resident-profile-page .profile-help-note,
+html[data-theme="dark"] .resident-profile-page .profile-info-item,
+html[data-theme="dark"] .resident-payments-page .payments-empty-state {
+    background: var(--resident-surface) !important;
+    color: var(--resident-text) !important;
+    border-color: var(--resident-border) !important;
+    box-shadow: var(--resident-shadow);
+}
+html[data-theme="dark"] .resident-profile-page .profile-info-item,
+html[data-theme="dark"] .resident-profile-page .profile-tag,
+html[data-theme="dark"] .resident-profile-page .profile-section-title,
+html[data-theme="dark"] .resident-payments-page .payments-table thead th,
+html[data-theme="dark"] .resident-complaints-page .complaint-section-heading,
+html[data-theme="dark"] .resident-complaints-page .complaint-history-heading {
+    color: var(--resident-text) !important;
+}
+html[data-theme="dark"] .resident-profile-page .profile-info-item span,
+html[data-theme="dark"] .resident-profile-page .profile-info-item small,
+html[data-theme="dark"] .resident-profile-page .profile-help-note,
+html[data-theme="dark"] .resident-payments-page .payments-panel-heading p,
+html[data-theme="dark"] .resident-complaints-page .resident-complaint-description,
+html[data-theme="dark"] .resident-complaints-page .complaint-awaiting-response {
+    color: var(--resident-muted) !important;
+}
+html[data-theme="dark"] .resident-payments-page .payments-table,
+html[data-theme="dark"] .resident-payments-page .payments-table td,
+html[data-theme="dark"] .resident-payments-page .payments-table th {
+    background: var(--resident-surface) !important;
+    color: var(--resident-text) !important;
+    border-color: var(--resident-border) !important;
+}
+html[data-theme="dark"] .resident-complaints-page input,
+html[data-theme="dark"] .resident-complaints-page textarea,
+html[data-theme="dark"] .resident-complaints-page select {
+    background: var(--resident-input) !important;
+    color: var(--resident-input-text) !important;
+    border-color: var(--resident-border) !important;
+}
+html[data-theme="dark"] .resident-complaints-page .resident-complaint-meta,
+html[data-theme="dark"] .resident-complaints-page .complaint-response-title {
+    color: var(--resident-muted) !important;
+}
