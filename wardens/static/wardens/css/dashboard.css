@@ -1298,13 +1298,16 @@ button {
 
 /* Main content scrolls independently */
 .main-content {
-    margin-left: 250px;
-    width: calc(100% - 250px);
+    /* The sidebar is part of the flex layout, so do not offset the content again. */
+    margin-left: 0;
+    width: auto;
+    flex: 1 1 auto;
+    min-width: 0;
     height: 100vh;
     min-height: 0;
     overflow-y: auto;
     overflow-x: hidden;
-    transition: margin-left 0.3s ease, width 0.3s ease;
+    transition: width 0.3s ease;
 }
 
 /* Keep navbar visible while content scrolls */
@@ -1321,8 +1324,10 @@ button {
 }
 
 .sidebar.collapsed + .main-content {
-    margin-left: 75px;
-    width: calc(100% - 75px);
+    /* Flex automatically uses the collapsed sidebar width. */
+    margin-left: 0;
+    width: auto;
+    flex: 1 1 auto;
 }
 
 /* Compact page spacing */
