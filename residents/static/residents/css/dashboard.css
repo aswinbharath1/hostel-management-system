@@ -4457,3 +4457,67 @@ html[data-theme="dark"] .resident-sidebar-overlay {
         height: 36px;
     }
 }
+
+
+/* Dark-mode fixes for page-specific Resident components */
+html[data-theme="dark"] .resident-page-content .my-room-card,
+html[data-theme="dark"] .resident-page-content .my-room-no-allocation,
+html[data-theme="dark"] .resident-page-content .my-room-history {
+    background: var(--resident-dark-surface) !important;
+    color: var(--resident-dark-text) !important;
+    border-color: var(--resident-dark-border) !important;
+}
+
+html[data-theme="dark"] .resident-page-content .my-room-card h2,
+html[data-theme="dark"] .resident-page-content .my-room-card h3,
+html[data-theme="dark"] .resident-page-content .my-room-card strong,
+html[data-theme="dark"] .resident-page-content .my-room-card .my-room-occupancy-heading,
+html[data-theme="dark"] .resident-page-content .my-room-card .my-room-detail {
+    color: var(--resident-dark-text) !important;
+}
+
+html[data-theme="dark"] .resident-page-content .my-room-card p,
+html[data-theme="dark"] .resident-page-content .my-room-card span:not(.my-room-status):not(.my-room-facility),
+html[data-theme="dark"] .resident-page-content .my-room-card small,
+html[data-theme="dark"] .resident-page-content .my-room-empty-text {
+    color: var(--resident-dark-muted) !important;
+}
+
+html[data-theme="dark"] .resident-page-content .my-room-card-header,
+html[data-theme="dark"] .resident-page-content .my-room-occupancy,
+html[data-theme="dark"] .resident-page-content .my-room-checkin {
+    border-color: var(--resident-dark-border) !important;
+}
+
+html[data-theme="dark"] .resident-page-content .my-room-building > i,
+html[data-theme="dark"] .resident-page-content .my-room-empty-icon {
+    background: var(--resident-dark-accent-bg) !important;
+    color: var(--resident-dark-accent) !important;
+}
+
+html[data-theme="dark"] .resident-page-content .my-room-table th {
+    background: var(--resident-dark-raised) !important;
+    color: var(--resident-dark-muted) !important;
+}
+
+html[data-theme="dark"] .resident-page-content .my-room-table td {
+    color: var(--resident-dark-text) !important;
+    border-color: var(--resident-dark-border) !important;
+}
+
+html[data-theme="dark"] .resident-page-content .my-room-table tbody tr {
+    background: var(--resident-dark-surface) !important;
+}
+
+html[data-theme="dark"] .resident-page-content .my-room-table tbody tr:hover {
+    background: var(--resident-dark-raised) !important;
+}
+
+html[data-theme="dark"] .resident-page-content .my-room-table .my-room-status.completed {
+    background: var(--resident-dark-accent-bg) !important;
+    color: var(--resident-dark-accent) !important;
+}
+
+html[data-theme="dark"] .resident-page-content .my-room-progress {
+    background: var(--resident-dark-raised) !important;
+}
