@@ -4547,3 +4547,106 @@ html[data-theme="dark"] .resident-complaints-page .resident-complaint-meta,
 html[data-theme="dark"] .resident-complaints-page .complaint-response-title {
     color: var(--resident-muted) !important;
 }
+
+
+
+/* === Resident dark theme corrective overrides (high specificity) === */
+html[data-theme="dark"] body.resident-theme,
+html[data-theme="dark"] body,
+html[data-theme="dark"] .resident-portal,
+html[data-theme="dark"] .resident-main-content,
+html[data-theme="dark"] .resident-page-content {
+    background-color: #0d1220 !important;
+    color: #edf2ff !important;
+}
+html[data-theme="dark"] .resident-sidebar,
+html[data-theme="dark"] aside.resident-sidebar,
+html[data-theme="dark"] .resident-sidebar .resident-sidebar-brand,
+html[data-theme="dark"] .resident-sidebar .sidebar-brand {
+    background-color: #141b2b !important;
+    color: #edf2ff !important;
+    border-color: #303b51 !important;
+}
+html[data-theme="dark"] .resident-sidebar .resident-sidebar-menu a,
+html[data-theme="dark"] .resident-sidebar .sidebar-menu a,
+html[data-theme="dark"] .resident-sidebar .resident-sidebar-bottom,
+html[data-theme="dark"] .resident-sidebar .resident-sidebar-help,
+html[data-theme="dark"] .resident-sidebar .resident-logout-btn {
+    background-color: transparent !important;
+    color: #aab6ce !important;
+}
+html[data-theme="dark"] .resident-sidebar .resident-sidebar-menu a:hover,
+html[data-theme="dark"] .resident-sidebar .resident-sidebar-menu a.active,
+html[data-theme="dark"] .resident-sidebar .sidebar-menu a:hover,
+html[data-theme="dark"] .resident-sidebar .sidebar-menu a.active {
+    background-color: #302d55 !important;
+    color: #f4f2ff !important;
+}
+html[data-theme="dark"] .resident-sidebar .resident-sidebar-menu a i,
+html[data-theme="dark"] .resident-sidebar .resident-logout-btn i {
+    color: #a99cff !important;
+}
+html[data-theme="dark"] .resident-top-navbar,
+html[data-theme="dark"] .resident-navbar-right,
+html[data-theme="dark"] .resident-theme-toggle,
+html[data-theme="dark"] .resident-notification-link,
+html[data-theme="dark"] .resident-sidebar-toggle,
+html[data-theme="dark"] .resident-user-avatar {
+    background-color: #171e2e !important;
+    color: #edf2ff !important;
+    border-color: #303b51 !important;
+}
+html[data-theme="dark"] .resident-page-content :is(h1,h2,h3,h4,h5,h6,p,label,strong,b,span,small,td,th,dt,dd,li,div) {
+    color: #edf2ff;
+}
+html[data-theme="dark"] .resident-page-content :is(.text-muted,.text-secondary,.form-text,.profile-eyebrow,.profile-modal-subtitle,.profile-field-hint,.payments-eyebrow,.resident-complaint-meta,.complaint-response-title) {
+    color: #aab6ce !important;
+}
+html[data-theme="dark"] .resident-page-content :is(.profile-overview-card,.profile-info-card,.profile-additional-card,.profile-info-item,.profile-help-note,.profile-modal-section,.payments-panel,.complaint-form-card,.complaint-history-section,.resident-complaint-card,.complaint-response-box,.complaint-empty-state,.complaints-total,.resident-visitor-panel,.resident-visitor-count,.resident-stay-panel,.resident-stay-total,.resident-stay-detail,.resident-stay-note,.resident-dashboard-panel,.resident-summary-card,.dashboard-panel,.dashboard-recent-notices,.dashboard-notice-item,.resident-category-dashboard,.resident-category-card,.card,.modal-content,.dropdown-menu,.resident-profile-card,.profile-card,.info-card) {
+    background-color: #171e2e !important;
+    color: #edf2ff !important;
+    border-color: #303b51 !important;
+    box-shadow: 0 10px 28px rgba(0,0,0,.22) !important;
+}
+html[data-theme="dark"] .resident-page-content :is(.profile-info-item,.profile-detail-item,.resident-profile-details,.resident-profile-section,.resident-category-card,.resident-visitor-panel-heading,.payments-table,.table,.table thead,.table tbody,.table tr,.table th,.table td) {
+    background-color: #171e2e !important;
+    color: #edf2ff !important;
+    border-color: #303b51 !important;
+}
+html[data-theme="dark"] .resident-page-content :is(input,textarea,select,.form-control,.form-select) {
+    background-color: #111827 !important;
+    color: #edf2ff !important;
+    border-color: #39465f !important;
+}
+html[data-theme="dark"] .resident-page-content :is(input,textarea)::placeholder {
+    color: #8794ad !important;
+}
+html[data-theme="dark"] .resident-page-content :is(.modal-header,.modal-body,.modal-footer) {
+    background-color: #171e2e !important;
+    color: #edf2ff !important;
+    border-color: #303b51 !important;
+}
+html[data-theme="dark"] #editProfileModal .modal-content,
+html[data-theme="dark"] #editProfileModal .modal-content > form,
+html[data-theme="dark"] #editProfileModal .modal-body,
+html[data-theme="dark"] #editProfileModal .modal-header,
+html[data-theme="dark"] #editProfileModal .modal-footer {
+    background-color: #171e2e !important;
+    color: #edf2ff !important;
+    border-color: #303b51 !important;
+}
+html[data-theme="dark"] .resident-page-content :is(a:not(.btn),.profile-edit-button,.payment-receipt-link) {
+    color: #a99cff !important;
+}
+html[data-theme="dark"] .resident-page-content :is(.btn-primary,.btn-purple,.profile-save-btn,.complaint-submit-btn,.payment-pay-btn) {
+    background-color: #655bd3 !important;
+    color: #ffffff !important;
+    border-color: #655bd3 !important;
+}
+html[data-theme="dark"] .resident-page-content :is(.badge,.resident-stay-badge,.profile-tag,.profile-completion-tag,.payment-status,.complaint-status) {
+    color: inherit;
+}
+html[data-theme="dark"] .resident-page-content hr,
+html[data-theme="dark"] .resident-page-content [class*="border"] {
+    border-color: #303b51 !important;
+}
