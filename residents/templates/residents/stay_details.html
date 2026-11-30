@@ -1,0 +1,121 @@
+{% extends 'residents/base.html' %}
+
+{% block title %}Stay Details | HostelMate{% endblock %}
+
+{% block content %}
+<div class="resident-stay-page">
+    <div class="resident-stay-heading">
+        <div>
+            <span class="resident-stay-eyebrow">RESIDENT PORTAL</span>
+            <h1>Stay Details</h1>
+            <p>Review your current accommodation and previous stays.</p>
+        </div>
+        <div class="resident-stay-total">
+            <strong>{{ total_stays }}</strong>
+            <span>Recorded stay{{ total_stays|pluralize }}</span>
+        </div>
+    </div>
+
+    <section class="resident-stay-panel">
+        <div class="resident-stay-panel-heading">
+            <div>
+                <h2>Current Stay</h2>
+                <p>Your active room allocation details</p>
+            </div>
+            {% if active_allocation %}
+                <span class="resident-stay-badge active">Active</span>
+            {% else %}
+                <span class="resident-stay-badge neutral">No active stay</span>
+            {% endif %}
+        </div>
+
+        {% if active_allocation %}
+            <div class="resident-stay-grid">
+                <div class="resident-stay-detail">
+                    <span>Building / Block</span>
+                    <strong>{{ active_allocation.bed.room.floor.building.name }}</strong>
+                </div>
+                <div class="resident-stay-detail">
+                    <span>Floor</span>
+                    <strong>{{ active_allocation.bed.room.floor.floor_number }}</strong>
+                </div>
+                <div class="resident-stay-detail">
+                    <span>Room</span>
+                    <strong>{{ active_allocation.bed.room.room_number }}</strong>
+                </div>
+                <div class="resident-stay-detail">
+                    <span>Bed</span>
+                    <strong>{{ active_allocation.bed.bed_number }}</strong>
+                </div>
+                <div class="resident-stay-detail">
+                    <span>Room Type</span>
+                    <strong>{{ active_allocation.bed.room.get_room_type_display }}</strong>
+                </div>
+                <div class="resident-stay-detail">
+                    <span>Monthly Rent</span>
+                    <strong>₹{{ active_allocation.bed.monthly_rent|floatformat:2 }}</strong>
+                </div>
+                <div class="resident-stay-detail">
+                    <span>Allocated On</span>
+                    <strong>{{ active_allocation.allocated_on|date:"d M Y" }}</strong>
+                </div>
+                <div class="resident-stay-detail">
+                    <span>Check-in</span>
+                    <strong>{% if active_allocation.checked_in_at %}{{ active_allocation.checked_in_at|date:"d M Y, h:i A" }}{% else %}Not recorded{% endif %}</strong>
+                </div>
+            </div>
+            <div class="resident-stay-note">
+                <i class="fa-solid fa-circle-info"></i>
+                The allocation date is shown separately from check-in. Check-in time appears when it has been recorded by the hostel.
+            </div>
+            <div class="resident-stay-actions">
+                <a class="btn btn-primary" href="{% url 'resident_my_room' %}">View Room & Facilities</a>
+                <a class="btn btn-outline-primary" href="{% url 'resident_rent_payments' %}">Rent & Payments</a>
+            </div>
+        {% else %}
+            <div class="resident-stay-empty">
+                <i class="fa-solid fa-calendar-xmark"></i>
+                <h3>No active stay</h3>
+                <p>You currently have no active room allocation. Once the Warden allocates a bed, your stay details will appear here.</p>
+                <a class="btn btn-primary" href="{% url 'resident_accommodation_request' %}">Request Accommodation</a>
+            </div>
+        {% endif %}
+    </section>
+
+    <section class="resident-stay-panel">
+        <div class="resident-stay-panel-heading">
+            <div>
+                <h2>Previous Stays</h2>
+                <p>Your completed room allocations</p>
+            </div>
+        </div>
+        {% if past_allocations %}
+            <div class="resident-stay-table-wrap">
+                <table class="resident-stay-table">
+                    <thead>
+                        <tr>
+                            <th>Building</th><th>Room</th><th>Bed</th><th>Allocated</th><th>Vacated</th><th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for allocation in past_allocations %}
+                        <tr>
+                            <td>{{ allocation.bed.room.floor.building.name }}</td>
+                            <td>{{ allocation.bed.room.room_number }}</td>
+                            <td>{{ allocation.bed.bed_number }}</td>
+                            <td>{{ allocation.allocated_on|date:"d M Y" }}</td>
+                            <td>{% if allocation.vacated_on %}{{ allocation.vacated_on|date:"d M Y" }}{% else %}—{% endif %}</td>
+                            <td><span class="resident-stay-badge completed">Completed</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="resident-stay-empty compact">
+                <p>No previous stays have been recorded.</p>
+            </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
