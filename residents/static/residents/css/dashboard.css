@@ -4162,3 +4162,362 @@ button {
 
 
 
+
+
+/* =========================================================
+   RESIDENT PORTAL DARK THEME
+   Activated with html[data-theme="dark"] and persisted locally.
+========================================================= */
+html[data-theme="dark"] {
+    color-scheme: dark;
+    --resident-dark-bg: #101522;
+    --resident-dark-surface: #171e2d;
+    --resident-dark-raised: #1d2637;
+    --resident-dark-border: #2b3548;
+    --resident-dark-text: #e8edf6;
+    --resident-dark-muted: #a4afc2;
+    --resident-dark-accent: #a6a4ff;
+    --resident-dark-accent-bg: #302f55;
+}
+
+html[data-theme="dark"] body,
+html[data-theme="dark"] .resident-portal {
+    background: var(--resident-dark-bg) !important;
+    color: var(--resident-dark-text);
+}
+
+html[data-theme="dark"] .resident-main-content,
+html[data-theme="dark"] .resident-page-content,
+html[data-theme="dark"] .page-content {
+    background: var(--resident-dark-bg) !important;
+    color: var(--resident-dark-text);
+}
+
+html[data-theme="dark"] .resident-top-navbar,
+html[data-theme="dark"] .top-navbar {
+    background: var(--resident-dark-surface) !important;
+    border-color: var(--resident-dark-border) !important;
+    color: var(--resident-dark-text);
+}
+
+html[data-theme="dark"] .resident-sidebar {
+    background: #121a2a !important;
+    border-color: var(--resident-dark-border) !important;
+}
+
+html[data-theme="dark"] .resident-sidebar-menu a,
+html[data-theme="dark"] .resident-sidebar-label,
+html[data-theme="dark"] .resident-navbar-page-title small,
+html[data-theme="dark"] .resident-user-details small,
+html[data-theme="dark"] .resident-sidebar-help span {
+    color: var(--resident-dark-muted) !important;
+}
+
+html[data-theme="dark"] .resident-sidebar-menu a:hover,
+html[data-theme="dark"] .resident-sidebar-menu a.active {
+    background: var(--resident-dark-accent-bg) !important;
+    color: #f5f4ff !important;
+}
+
+html[data-theme="dark"] .resident-sidebar-help,
+html[data-theme="dark"] .resident-sidebar-bottom,
+html[data-theme="dark"] .resident-sidebar-brand {
+    border-color: var(--resident-dark-border) !important;
+}
+
+html[data-theme="dark"] .resident-sidebar-help,
+html[data-theme="dark"] .resident-user-profile,
+html[data-theme="dark"] .resident-navbar-page-title,
+html[data-theme="dark"] .resident-navbar-page-title span {
+    color: var(--resident-dark-text) !important;
+}
+
+html[data-theme="dark"] .resident-user-avatar,
+html[data-theme="dark"] .resident-notification-link,
+html[data-theme="dark"] .resident-sidebar-toggle,
+html[data-theme="dark"] .resident-theme-toggle {
+    background: var(--resident-dark-raised) !important;
+    border-color: var(--resident-dark-border) !important;
+    color: var(--resident-dark-accent) !important;
+}
+
+html[data-theme="dark"] .resident-notification-link:hover,
+html[data-theme="dark"] .resident-sidebar-toggle:hover,
+html[data-theme="dark"] .resident-theme-toggle:hover {
+    background: var(--resident-dark-accent-bg) !important;
+    color: #ffffff !important;
+}
+
+html[data-theme="dark"] .resident-dashboard-heading h1,
+html[data-theme="dark"] .resident-dashboard-heading h2,
+html[data-theme="dark"] .resident-dashboard-heading h3,
+html[data-theme="dark"] .resident-dashboard-heading h4,
+html[data-theme="dark"] .resident-dashboard-heading h5,
+html[data-theme="dark"] .resident-dashboard-heading p,
+html[data-theme="dark"] .resident-dashboard-heading span,
+html[data-theme="dark"] .resident-page-content h1,
+html[data-theme="dark"] .resident-page-content h2,
+html[data-theme="dark"] .resident-page-content h3,
+html[data-theme="dark"] .resident-page-content h4,
+html[data-theme="dark"] .resident-page-content h5,
+html[data-theme="dark"] .resident-page-content h6,
+html[data-theme="dark"] .resident-page-content label,
+html[data-theme="dark"] .resident-page-content p,
+html[data-theme="dark"] .resident-page-content li,
+html[data-theme="dark"] .resident-page-content .form-text {
+    color: var(--resident-dark-text);
+}
+
+html[data-theme="dark"] .resident-page-content .text-muted,
+html[data-theme="dark"] .resident-page-content small,
+html[data-theme="dark"] .resident-page-content .text-secondary {
+    color: var(--resident-dark-muted) !important;
+}
+
+html[data-theme="dark"] .resident-page-content :is(
+    .resident-summary-card, .summary-card, .dashboard-panel,
+    .profile-card, .info-card, .profile-panel, .accommodation-card,
+    .resident-card, .card, .modal-content, .dropdown-menu,
+    .table-responsive, .resident-table-wrapper, .payment-card,
+    .complaint-card, .notice-card, .visitor-card
+) {
+    background: var(--resident-dark-surface) !important;
+    color: var(--resident-dark-text) !important;
+    border-color: var(--resident-dark-border) !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18) !important;
+}
+
+html[data-theme="dark"] .resident-page-content :is(
+    .accommodation-heading p, .accommodation-card-heading p,
+    .dashboard-subtitle, .summary-card-label, .profile-item label,
+    .profile-item p, .resident-summary-card p, .resident-summary-card small,
+    .dashboard-panel p, .dashboard-panel h5, .profile-section-heading h5,
+    .accommodation-card h5, .accommodation-page p
+) {
+    color: var(--resident-dark-muted) !important;
+}
+
+html[data-theme="dark"] .resident-page-content :is(
+    .summary-icon, .card-icon, .accommodation-icon,
+    .accommodation-heading-icon, .dashboard-welcome-icon,
+    .resident-summary-icon, .profile-section-heading i
+) {
+    background: var(--resident-dark-accent-bg) !important;
+    color: var(--resident-dark-accent) !important;
+    border-color: var(--resident-dark-border) !important;
+}
+
+html[data-theme="dark"] .resident-page-content :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    select, textarea, .form-control, .form-select
+) {
+    background-color: #111827 !important;
+    color: var(--resident-dark-text) !important;
+    border-color: #354156 !important;
+}
+
+html[data-theme="dark"] .resident-page-content :is(input, select, textarea)::placeholder {
+    color: #8290a6 !important;
+    opacity: 1;
+}
+
+html[data-theme="dark"] .resident-page-content :is(input, select, textarea):focus,
+html[data-theme="dark"] .resident-page-content .form-control:focus,
+html[data-theme="dark"] .resident-page-content .form-select:focus {
+    border-color: #8987ee !important;
+    box-shadow: 0 0 0 0.2rem rgba(137, 135, 238, 0.18) !important;
+}
+
+html[data-theme="dark"] .resident-page-content .form-check-input {
+    background-color: #111827;
+    border-color: #59657a;
+}
+
+html[data-theme="dark"] .resident-page-content .table,
+html[data-theme="dark"] .resident-page-content table {
+    --bs-table-bg: var(--resident-dark-surface);
+    --bs-table-color: var(--resident-dark-text);
+    --bs-table-border-color: var(--resident-dark-border);
+    --bs-table-striped-bg: #1b2433;
+    --bs-table-striped-color: var(--resident-dark-text);
+    --bs-table-hover-bg: #263147;
+    --bs-table-hover-color: #ffffff;
+    color: var(--resident-dark-text) !important;
+    border-color: var(--resident-dark-border) !important;
+}
+
+html[data-theme="dark"] .resident-page-content :is(th, td) {
+    border-color: var(--resident-dark-border) !important;
+    color: inherit;
+}
+
+html[data-theme="dark"] .resident-page-content thead,
+html[data-theme="dark"] .resident-page-content .table-light,
+html[data-theme="dark"] .resident-page-content .bg-light {
+    --bs-table-bg: var(--resident-dark-raised);
+    background: var(--resident-dark-raised) !important;
+    color: var(--resident-dark-text) !important;
+}
+
+html[data-theme="dark"] .resident-page-content hr,
+html[data-theme="dark"] .resident-page-content .border,
+html[data-theme="dark"] .resident-page-content [class*="border-bottom"],
+html[data-theme="dark"] .resident-page-content [class*="border-top"] {
+    border-color: var(--resident-dark-border) !important;
+}
+
+html[data-theme="dark"] .resident-page-content .btn-outline-secondary,
+html[data-theme="dark"] .resident-page-content .btn-outline-primary {
+    color: var(--resident-dark-accent) !important;
+    border-color: #6262a0 !important;
+}
+
+html[data-theme="dark"] .resident-page-content .btn-outline-secondary:hover,
+html[data-theme="dark"] .resident-page-content .btn-outline-primary:hover {
+    background: var(--resident-dark-accent-bg) !important;
+    color: #ffffff !important;
+}
+
+html[data-theme="dark"] .resident-page-content .btn-light,
+html[data-theme="dark"] .resident-page-content .btn-secondary {
+    background: var(--resident-dark-raised) !important;
+    border-color: var(--resident-dark-border) !important;
+    color: var(--resident-dark-text) !important;
+}
+
+html[data-theme="dark"] .resident-page-content .alert {
+    background: var(--resident-dark-raised) !important;
+    color: var(--resident-dark-text) !important;
+    border-color: var(--resident-dark-border) !important;
+}
+
+html[data-theme="dark"] .resident-page-content .badge,
+html[data-theme="dark"] .resident-page-content .status-badge {
+    border-color: rgba(255, 255, 255, 0.12);
+}
+
+html[data-theme="dark"] .resident-page-content .modal-header,
+html[data-theme="dark"] .resident-page-content .modal-footer {
+    border-color: var(--resident-dark-border) !important;
+}
+
+html[data-theme="dark"] .resident-page-content .btn-close {
+    filter: invert(1) grayscale(100%) brightness(180%);
+}
+
+html[data-theme="dark"] .resident-page-content .pagination .page-link {
+    background: var(--resident-dark-surface);
+    color: var(--resident-dark-text);
+    border-color: var(--resident-dark-border);
+}
+
+html[data-theme="dark"] .resident-page-content .pagination .page-item.active .page-link {
+    background: #5756b5;
+    border-color: #5756b5;
+    color: #ffffff;
+}
+
+html[data-theme="dark"] .resident-sidebar-overlay {
+    background: rgba(0, 0, 0, 0.68);
+}
+
+.resident-theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    background: var(--soft-ivory);
+    color: var(--slate-blue);
+    cursor: pointer;
+    transition: background var(--transition), color var(--transition), border-color var(--transition);
+    flex-shrink: 0;
+}
+
+.resident-theme-toggle:focus-visible {
+    outline: 3px solid rgba(105, 101, 210, 0.35);
+    outline-offset: 2px;
+}
+
+.resident-theme-toggle .theme-toggle-label {
+    display: none;
+}
+
+@media (max-width: 480px) {
+    .resident-navbar-right {
+        gap: 8px !important;
+    }
+
+    .resident-theme-toggle,
+    .resident-notification-link {
+        width: 36px;
+        height: 36px;
+    }
+}
+
+
+/* Dark-mode fixes for page-specific Resident components */
+html[data-theme="dark"] .resident-page-content .my-room-card,
+html[data-theme="dark"] .resident-page-content .my-room-no-allocation,
+html[data-theme="dark"] .resident-page-content .my-room-history {
+    background: var(--resident-dark-surface) !important;
+    color: var(--resident-dark-text) !important;
+    border-color: var(--resident-dark-border) !important;
+}
+
+html[data-theme="dark"] .resident-page-content .my-room-card h2,
+html[data-theme="dark"] .resident-page-content .my-room-card h3,
+html[data-theme="dark"] .resident-page-content .my-room-card strong,
+html[data-theme="dark"] .resident-page-content .my-room-card .my-room-occupancy-heading,
+html[data-theme="dark"] .resident-page-content .my-room-card .my-room-detail {
+    color: var(--resident-dark-text) !important;
+}
+
+html[data-theme="dark"] .resident-page-content .my-room-card p,
+html[data-theme="dark"] .resident-page-content .my-room-card span:not(.my-room-status):not(.my-room-facility),
+html[data-theme="dark"] .resident-page-content .my-room-card small,
+html[data-theme="dark"] .resident-page-content .my-room-empty-text {
+    color: var(--resident-dark-muted) !important;
+}
+
+html[data-theme="dark"] .resident-page-content .my-room-card-header,
+html[data-theme="dark"] .resident-page-content .my-room-occupancy,
+html[data-theme="dark"] .resident-page-content .my-room-checkin {
+    border-color: var(--resident-dark-border) !important;
+}
+
+html[data-theme="dark"] .resident-page-content .my-room-building > i,
+html[data-theme="dark"] .resident-page-content .my-room-empty-icon {
+    background: var(--resident-dark-accent-bg) !important;
+    color: var(--resident-dark-accent) !important;
+}
+
+html[data-theme="dark"] .resident-page-content .my-room-table th {
+    background: var(--resident-dark-raised) !important;
+    color: var(--resident-dark-muted) !important;
+}
+
+html[data-theme="dark"] .resident-page-content .my-room-table td {
+    color: var(--resident-dark-text) !important;
+    border-color: var(--resident-dark-border) !important;
+}
+
+html[data-theme="dark"] .resident-page-content .my-room-table tbody tr {
+    background: var(--resident-dark-surface) !important;
+}
+
+html[data-theme="dark"] .resident-page-content .my-room-table tbody tr:hover {
+    background: var(--resident-dark-raised) !important;
+}
+
+html[data-theme="dark"] .resident-page-content .my-room-table .my-room-status.completed {
+    background: var(--resident-dark-accent-bg) !important;
+    color: var(--resident-dark-accent) !important;
+}
+
+html[data-theme="dark"] .resident-page-content .my-room-progress {
+    background: var(--resident-dark-raised) !important;
+}
