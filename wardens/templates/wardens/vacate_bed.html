@@ -1,0 +1,64 @@
+{% extends 'wardens/base.html' %}
+
+{% block title %}Vacate & Advance Settlement | HostelMate{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <div>
+        <h2>Vacate & Advance Settlement</h2>
+        <p>Review rent dues and settle the resident's advance before releasing the bed.</p>
+    </div>
+    <a href="{% url 'warden_allocation_list' %}" class="btn btn-outline-secondary">Back to Allocation</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="dashboard-panel p-4">
+            <h5 class="mb-3">Resident & Amounts</h5>
+            <p><small class="text-muted">Resident</small><br><strong>{{ allocation.resident.full_name|default:allocation.resident.username }}</strong></p>
+            <p><small class="text-muted">Room / Bed</small><br><strong>{{ allocation.bed.room.room_number }} / {{ allocation.bed.bed_number }}</strong></p>
+            <hr>
+            <div class="d-flex justify-content-between mb-2"><span>Original Advance</span><strong>₹{{ advance.amount|floatformat:2 }}</strong></div>
+            <div class="d-flex justify-content-between mb-2"><span>Unsettled Advance</span><strong>₹{{ advance_remaining|floatformat:2 }}</strong></div>
+            <div class="d-flex justify-content-between"><span>Outstanding Rent</span><strong class="text-danger">₹{{ outstanding_rent|floatformat:2 }}</strong></div>
+            <p class="small text-muted mt-3 mb-0">Rent adjustment will create payment ledger entries against the resident's outstanding bills.</p>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="dashboard-panel p-4">
+            <h5 class="mb-3">Choose Settlement</h5>
+            <form method="POST">
+                {% csrf_token %}
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="radio" name="settlement_choice" id="refundFull" value="REFUND" required>
+                    <label class="form-check-label" for="refundFull"><strong>Refund full advance</strong><br><small class="text-muted">Return the entire unsettled advance.</small></label>
+                </div>
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="radio" name="settlement_choice" id="deductRefund" value="DEDUCT_REFUND">
+                    <label class="form-check-label" for="deductRefund"><strong>Deduct rent and refund balance</strong><br><small class="text-muted">Apply advance to outstanding rent, then refund the remainder.</small></label>
+                </div>
+                <div class="form-check mb-4">
+                    <input class="form-check-input" type="radio" name="settlement_choice" id="adjustRent" value="ADJUSTMENT">
+                    <label class="form-check-label" for="adjustRent"><strong>Adjust against rent</strong><br><small class="text-muted">Use the advance to fully cover outstanding rent. Choose this only when the advance can be fully applied.</small></label>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Refund method (if a refund is due)</label>
+                    <select name="refund_method" class="form-select">
+                        <option value="">Select method</option>
+                        {% for value, label in refund_methods %}
+                            <option value="{{ value }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-check mb-4">
+                    <input class="form-check-input" type="checkbox" name="refund_confirmed" value="yes" id="refundConfirmed">
+                    <label class="form-check-label" for="refundConfirmed">I confirm that the refund has actually been transferred/paid to the resident.</label>
+                </div>
+                <div class="alert alert-warning small">Do not confirm a refund before giving the money. The system records the refund; it does not transfer money itself.</div>
+                <button type="submit" class="btn btn-primary" onclick="return confirm('Complete the settlement and vacate this allocation?');">Complete Settlement & Vacate</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
