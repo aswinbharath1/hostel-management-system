@@ -840,7 +840,13 @@ def record_payment(request, fee_id):
                         f'Payment cannot exceed the outstanding balance of ₹{fee.balance}.'
                     )
 
-                if payment_method not in dict(Payment.PaymentMethod.choices):
+                allowed_payment_methods = [
+                    Payment.PaymentMethod.CASH,
+                    Payment.PaymentMethod.UPI,
+                    Payment.PaymentMethod.BANK_TRANSFER,
+                    Payment.PaymentMethod.CARD,
+                ]
+                if payment_method not in allowed_payment_methods:
                     raise ValueError('Select a valid payment method.')
 
                 Payment.objects.create(
@@ -869,7 +875,10 @@ def record_payment(request, fee_id):
 
     context = {
         'fee': fee,
-        'payment_methods': Payment.PaymentMethod.choices,
+        'payment_methods': [
+            choice for choice in Payment.PaymentMethod.choices
+            if choice[0] != Payment.PaymentMethod.ADVANCE_ADJUSTMENT
+        ],
     }
 
     return render(request, 'wardens/record_payment.html', context)
