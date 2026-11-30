@@ -1,9 +1,34 @@
 from django.contrib import admin
+from django.forms.models import BaseInlineFormSet
+from django.core.exceptions import ValidationError
 from .models import Fee, Payment, RentAdvance
+
+
+class PaymentInlineFormSet(BaseInlineFormSet):
+    def clean(self):
+        super().clean()
+        if any(self.errors):
+            return
+
+        total_payments = 0
+        for form in self.forms:
+            if not hasattr(form, 'cleaned_data') or not form.cleaned_data:
+                continue
+            if form.cleaned_data.get('DELETE'):
+                continue
+            amount = form.cleaned_data.get('amount')
+            if amount:
+                total_payments += amount
+
+        if self.instance.pk and total_payments > self.instance.amount:
+            raise ValidationError(
+                'Total recorded payments cannot exceed the rent bill amount.'
+            )
 
 
 class PaymentInline(admin.TabularInline):
     model = Payment
+    formset = PaymentInlineFormSet
     extra = 1
     fields = (
         'amount',
