@@ -1,7 +1,26 @@
 from django.contrib import admin
 from django.forms.models import BaseInlineFormSet
+from django import forms
 from django.core.exceptions import ValidationError
 from .models import Fee, Payment, RentAdvance
+
+
+class PaymentEntryForm(forms.ModelForm):
+    class Meta:
+        model = Payment
+        fields = '__all__'
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        choices = [
+            choice for choice in Payment.PaymentMethod.choices
+            if choice[0] != Payment.PaymentMethod.ADVANCE_ADJUSTMENT
+        ]
+        if self.instance.pk and self.instance.payment_method == Payment.PaymentMethod.ADVANCE_ADJUSTMENT:
+            choices.append(
+                (Payment.PaymentMethod.ADVANCE_ADJUSTMENT, 'Advance Adjustment')
+            )
+        self.fields['payment_method'].choices = choices
 
 
 class PaymentInlineFormSet(BaseInlineFormSet):
@@ -28,6 +47,7 @@ class PaymentInlineFormSet(BaseInlineFormSet):
 
 class PaymentInline(admin.TabularInline):
     model = Payment
+    form = PaymentEntryForm
     formset = PaymentInlineFormSet
     extra = 1
     fields = (
@@ -75,6 +95,7 @@ class FeeAdmin(admin.ModelAdmin):
 
 @admin.register(Payment)
 class PaymentAdmin(admin.ModelAdmin):
+    form = PaymentEntryForm
     list_display = (
         'fee',
         'amount',
@@ -89,8 +110,7 @@ class PaymentAdmin(admin.ModelAdmin):
         'fee__allocation__resident__full_name',
         'transaction_ref',
     )
-    readonly_fields = ('paid_at',)
-
+    
 
 @admin.register(RentAdvance)
 class RentAdvanceAdmin(admin.ModelAdmin):
