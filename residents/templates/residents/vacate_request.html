@@ -1,0 +1,41 @@
+{% extends 'residents/base.html' %}
+{% block title %}Request to Vacate | HostelMate{% endblock %}
+{% block content %}
+<div class="resident-dashboard">
+    <div class="resident-dashboard-heading">
+        <div><p class="dashboard-eyebrow">ACCOMMODATION</p><h1>Request to Vacate</h1><p class="dashboard-subtitle">Send your planned check-out date to the Warden.</p></div>
+    </div>
+    <div class="dashboard-panel p-4 mb-4">
+        <p><strong>Room / Bed:</strong> {{ allocation.bed.room.room_number }} / {{ allocation.bed.bed_number }}</p>
+        {% if existing_request %}
+            <div class="alert alert-info">Your request for {{ existing_request.requested_vacate_date|date:"d M Y" }} is pending Warden review.</div>
+        {% else %}
+            <form method="POST">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label" for="requestedDate">Planned vacate date</label>
+                    <input type="date" id="requestedDate" name="requested_vacate_date" class="form-control" min="{{ today|date:'Y-m-d' }}" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="reason">Reason (optional)</label>
+                    <textarea id="reason" name="reason" rows="3" class="form-control"></textarea>
+                </div>
+                <button class="btn btn-primary" type="submit">Submit Vacate Request</button>
+            </form>
+        {% endif %}
+    </div>
+    <div class="dashboard-panel p-3">
+        <h5>My Vacate Requests</h5>
+        <div class="table-responsive"><table class="table align-middle">
+            <thead><tr><th>Date</th><th>Room / Bed</th><th>Status</th><th>Warden response</th></tr></thead>
+            <tbody>
+            {% for item in requests %}
+                <tr><td>{{ item.requested_vacate_date|date:"d M Y" }}</td><td>{{ item.allocation.bed.room.room_number }} / {{ item.allocation.bed.bed_number }}</td><td>{{ item.get_status_display }}</td><td>{{ item.reviewed_at|date:"d M Y, H:i"|default:"—" }}</td></tr>
+            {% empty %}
+                <tr><td colspan="4" class="text-center text-muted">No vacate requests submitted.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table></div>
+    </div>
+</div>
+{% endblock %}
