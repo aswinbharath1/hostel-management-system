@@ -1,6 +1,28 @@
 
 document.addEventListener('DOMContentLoaded', function () {
 
+    const themeToggle = document.getElementById('residentThemeToggle');
+    const root = document.documentElement;
+
+    function applyResidentTheme(theme) {
+        root.setAttribute('data-theme', theme);
+        localStorage.setItem('hostelmate-resident-theme', theme);
+        if (themeToggle) {
+            const icon = themeToggle.querySelector('i');
+            const isDark = theme === 'dark';
+            themeToggle.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+            themeToggle.setAttribute('title', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+            if (icon) icon.className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+        }
+    }
+
+    applyResidentTheme(root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
+    if (themeToggle) {
+        themeToggle.addEventListener('click', function () {
+            applyResidentTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+        });
+    }
+
     const sidebar = document.getElementById('sidebar');
     const sidebarToggle = document.getElementById('sidebarToggle');
     const sidebarOverlay = document.getElementById('sidebarOverlay');

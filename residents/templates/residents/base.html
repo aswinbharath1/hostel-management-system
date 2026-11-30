@@ -1,12 +1,16 @@
 
 {% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>{% block title %}HostelMate | Resident Portal{% endblock %}</title>
+
+    <script>
+      (function(){const t=localStorage.getItem("hostelmate-resident-theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");})();
+    </script>
 
     <!-- Bootstrap -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
@@ -132,19 +136,14 @@
         </li>
         
         
-        <!-- Stay Details - Add URL when available -->
+        <!-- Stay Details -->
         <li>
-                <a href="#"
-                   class="resident-nav-disabled"
-                   aria-disabled="true"
-                   title="Stay Details page coming soon">
-
-                   <i class="fa-solid fa-calendar-days"></i>
-                   <span>Stay Details</span>
-                   
-
-                </a>
-            </li>
+            <a href="{% url 'resident_stay_details' %}"
+               class="{% if request.resolver_match.url_name == 'resident_stay_details' %}active{% endif %}">
+                <i class="fa-solid fa-calendar-days"></i>
+                <span>Stay Details</span>
+            </a>
+        </li>
 
 
             <!-- Visitors - Add URL when available -->
@@ -220,6 +219,12 @@
 
 
             <div class="navbar-right resident-navbar-right">
+
+                <!-- Theme toggle -->
+                <button type="button" class="resident-theme-toggle" id="residentThemeToggle"
+                        aria-label="Switch to dark mode" title="Switch theme">
+                    <i class="fa-solid fa-moon" aria-hidden="true"></i>
+                </button>
 
                 <!-- Notifications -->
                 <a href="{% url 'notification_list' %}"

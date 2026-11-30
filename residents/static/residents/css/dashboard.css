@@ -4162,3 +4162,388 @@ button {
 
 
 
+
+
+
+/* =========================================================
+   RESIDENT PORTAL THEME SYSTEM — accessible dark mode
+   Applied to all resident pages, tables, forms and dialogs.
+========================================================= */
+:root {
+    color-scheme: light;
+    --resident-bg: #f4f6fb;
+    --resident-surface: #ffffff;
+    --resident-surface-2: #f7f8fc;
+    --resident-text: #20243a;
+    --resident-muted: #68718a;
+    --resident-border: #e2e6f0;
+    --resident-input: #ffffff;
+    --resident-input-text: #20243a;
+    --resident-accent: #655bd3;
+    --resident-accent-hover: #5147bd;
+    --resident-shadow: 0 8px 24px rgba(20, 28, 55, .06);
+}
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --resident-bg: #0d1220;
+    --resident-surface: #171e2e;
+    --resident-surface-2: #202a3d;
+    --resident-text: #edf2ff;
+    --resident-muted: #aab6ce;
+    --resident-border: #303b51;
+    --resident-input: #111827;
+    --resident-input-text: #edf2ff;
+    --resident-accent: #9b91ff;
+    --resident-accent-hover: #b1a9ff;
+    --resident-shadow: 0 10px 28px rgba(0, 0, 0, .22);
+}
+html[data-theme="dark"] body,
+html[data-theme="dark"] .resident-portal,
+html[data-theme="dark"] .resident-main-content,
+html[data-theme="dark"] .resident-page-content {
+    background: var(--resident-bg) !important;
+    color: var(--resident-text) !important;
+}
+html[data-theme="dark"] .resident-top-navbar {
+    background: var(--resident-surface) !important;
+    border-color: var(--resident-border) !important;
+}
+.resident-theme-toggle {
+    width: 42px;
+    height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--resident-border);
+    border-radius: 12px;
+    background: var(--resident-surface-2);
+    color: var(--resident-accent);
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease, transform .2s ease;
+}
+.resident-theme-toggle:hover { transform: translateY(-1px); background: var(--resident-surface); }
+html[data-theme="dark"] .resident-navbar-page-title,
+html[data-theme="dark"] .resident-navbar-page-title span,
+html[data-theme="dark"] .resident-user-profile,
+html[data-theme="dark"] .resident-user-details span,
+html[data-theme="dark"] .resident-user-details small,
+html[data-theme="dark"] .resident-profile-chevron,
+html[data-theme="dark"] .resident-notification-link,
+html[data-theme="dark"] .resident-sidebar-label,
+html[data-theme="dark"] .resident-brand-name {
+    color: var(--resident-text) !important;
+}
+/* Common page headings and body copy */
+html[data-theme="dark"] .resident-page-content h1,
+html[data-theme="dark"] .resident-page-content h2,
+html[data-theme="dark"] .resident-page-content h3,
+html[data-theme="dark"] .resident-page-content h4,
+html[data-theme="dark"] .resident-page-content h5,
+html[data-theme="dark"] .resident-page-content h6,
+html[data-theme="dark"] .resident-page-content p,
+html[data-theme="dark"] .resident-page-content label,
+html[data-theme="dark"] .resident-page-content strong,
+html[data-theme="dark"] .resident-page-content td,
+html[data-theme="dark"] .resident-page-content th,
+html[data-theme="dark"] .resident-page-content li {
+    color: var(--resident-text);
+}
+html[data-theme="dark"] .resident-page-content small,
+html[data-theme="dark"] .resident-page-content .text-muted,
+html[data-theme="dark"] .resident-page-content .form-text {
+    color: var(--resident-muted) !important;
+}
+/* Repaint all custom resident cards and panels that used hard-coded white */
+html[data-theme="dark"] .resident-page-content .my-room-card,
+html[data-theme="dark"] .resident-page-content .resident-visitor-panel,
+html[data-theme="dark"] .resident-page-content .resident-dashboard-panel,
+html[data-theme="dark"] .resident-page-content .resident-summary-card,
+html[data-theme="dark"] .resident-page-content .dashboard-panel,
+html[data-theme="dark"] .resident-page-content .dashboard-notices-empty,
+html[data-theme="dark"] .resident-page-content .dashboard-recent-notices,
+html[data-theme="dark"] .resident-page-content .resident-category-dashboard,
+html[data-theme="dark"] .resident-page-content .resident-profile-card,
+html[data-theme="dark"] .resident-page-content .profile-card,
+html[data-theme="dark"] .resident-page-content .profile-section,
+html[data-theme="dark"] .resident-page-content .resident-profile-section,
+html[data-theme="dark"] .resident-page-content .resident-profile-details,
+html[data-theme="dark"] .resident-page-content .resident-category-card,
+html[data-theme="dark"] .resident-page-content .card,
+html[data-theme="dark"] .resident-page-content .modal-content,
+html[data-theme="dark"] .resident-page-content .dropdown-menu {
+    background: var(--resident-surface) !important;
+    color: var(--resident-text) !important;
+    border-color: var(--resident-border) !important;
+    box-shadow: var(--resident-shadow);
+}
+/* Theme page-level component colours */
+html[data-theme="dark"] .my-room-building,
+html[data-theme="dark"] .my-room-detail,
+html[data-theme="dark"] .my-room-facility,
+html[data-theme="dark"] .my-room-empty-icon,
+html[data-theme="dark"] .resident-profile-details .profile-detail-item,
+html[data-theme="dark"] .profile-detail-item,
+html[data-theme="dark"] .resident-visitor-count,
+html[data-theme="dark"] .resident-visitor-avatar,
+html[data-theme="dark"] .resident-visitor-empty,
+html[data-theme="dark"] .category-quick-action,
+html[data-theme="dark"] .quick-action-icon,
+html[data-theme="dark"] .dashboard-notice-item,
+html[data-theme="dark"] .dashboard-notice-icon,
+html[data-theme="dark"] .resident-page-content .bg-light {
+    background: var(--resident-surface-2) !important;
+    color: var(--resident-text) !important;
+    border-color: var(--resident-border) !important;
+}
+html[data-theme="dark"] .my-room-detail strong,
+html[data-theme="dark"] .my-room-building h3,
+html[data-theme="dark"] .resident-visitor-header h1,
+html[data-theme="dark"] .resident-visitor-panel-heading h3,
+html[data-theme="dark"] .resident-visitor-name,
+html[data-theme="dark"] .my-room-heading h1,
+html[data-theme="dark"] .my-room-card-header h2 {
+    color: var(--resident-text) !important;
+}
+html[data-theme="dark"] .my-room-building span,
+html[data-theme="dark"] .my-room-detail span,
+html[data-theme="dark"] .my-room-checkin span,
+html[data-theme="dark"] .my-room-empty-text,
+html[data-theme="dark"] .my-room-occupancy p,
+html[data-theme="dark"] .my-room-no-allocation p,
+html[data-theme="dark"] .resident-visitor-header p,
+html[data-theme="dark"] .resident-visitor-panel-heading p,
+html[data-theme="dark"] .resident-visitor-time,
+html[data-theme="dark"] .resident-visitor-empty p,
+html[data-theme="dark"] .resident-visitor-empty h4 {
+    color: var(--resident-muted) !important;
+}
+/* Tables: both Bootstrap and custom tables */
+html[data-theme="dark"] .resident-page-content table,
+html[data-theme="dark"] .resident-page-content .table {
+    --bs-table-bg: var(--resident-surface);
+    --bs-table-color: var(--resident-text);
+    --bs-table-border-color: var(--resident-border);
+    --bs-table-striped-bg: var(--resident-surface-2);
+    --bs-table-striped-color: var(--resident-text);
+    --bs-table-hover-bg: #27334a;
+    --bs-table-hover-color: var(--resident-text);
+    color: var(--resident-text) !important;
+    border-color: var(--resident-border) !important;
+}
+html[data-theme="dark"] .resident-page-content table thead th,
+html[data-theme="dark"] .resident-page-content .my-room-table th,
+html[data-theme="dark"] .resident-page-content .resident-visitor-table thead th {
+    background: var(--resident-surface-2) !important;
+    color: var(--resident-muted) !important;
+    border-color: var(--resident-border) !important;
+}
+html[data-theme="dark"] .resident-page-content table tbody td,
+html[data-theme="dark"] .resident-page-content .my-room-table td,
+html[data-theme="dark"] .resident-page-content .resident-visitor-table tbody td {
+    background: var(--resident-surface) !important;
+    color: var(--resident-text) !important;
+    border-color: var(--resident-border) !important;
+}
+html[data-theme="dark"] .resident-page-content table tbody tr:hover td {
+    background: var(--resident-surface-2) !important;
+}
+/* Forms, date inputs, select menus and profile modal */
+html[data-theme="dark"] .resident-page-content input:not([type="checkbox"]):not([type="radio"]),
+html[data-theme="dark"] .resident-page-content textarea,
+html[data-theme="dark"] .resident-page-content select,
+html[data-theme="dark"] .resident-page-content .form-control,
+html[data-theme="dark"] .resident-page-content .form-select,
+html[data-theme="dark"] .profile-edit-modal input:not([type="checkbox"]):not([type="radio"]),
+html[data-theme="dark"] .profile-edit-modal textarea,
+html[data-theme="dark"] .profile-edit-modal select,
+html[data-theme="dark"] .profile-edit-modal .form-control,
+html[data-theme="dark"] .profile-edit-modal .form-select {
+    background-color: var(--resident-input) !important;
+    color: var(--resident-input-text) !important;
+    border-color: var(--resident-border) !important;
+}
+html[data-theme="dark"] .resident-page-content input::placeholder,
+html[data-theme="dark"] .resident-page-content textarea::placeholder {
+    color: #8794ad !important;
+    opacity: 1;
+}
+html[data-theme="dark"] .resident-page-content input:focus,
+html[data-theme="dark"] .resident-page-content textarea:focus,
+html[data-theme="dark"] .resident-page-content select:focus,
+html[data-theme="dark"] .resident-page-content .form-control:focus,
+html[data-theme="dark"] .resident-page-content .form-select:focus {
+    border-color: var(--resident-accent) !important;
+    box-shadow: 0 0 0 3px rgba(155, 145, 255, .17) !important;
+}
+html[data-theme="dark"] .profile-edit-modal .modal-header,
+html[data-theme="dark"] .profile-edit-modal .modal-footer,
+html[data-theme="dark"] .profile-edit-modal .modal-body {
+    background: var(--resident-surface) !important;
+    border-color: var(--resident-border) !important;
+}
+html[data-theme="dark"] .profile-edit-modal label,
+html[data-theme="dark"] .profile-edit-modal .form-text,
+html[data-theme="dark"] .profile-edit-modal small {
+    color: var(--resident-muted) !important;
+}
+html[data-theme="dark"] .resident-page-content .alert {
+    border-color: var(--resident-border);
+}
+html[data-theme="dark"] .resident-page-content .alert-info,
+html[data-theme="dark"] .resident-page-content .alert-secondary {
+    background: #202c42 !important;
+    color: #dbe7ff !important;
+}
+html[data-theme="dark"] .resident-page-content .alert-success {
+    background: #15372d !important;
+    color: #baf3d7 !important;
+}
+html[data-theme="dark"] .resident-page-content .alert-warning {
+    background: #3b2e19 !important;
+    color: #ffe4a8 !important;
+}
+html[data-theme="dark"] .resident-page-content .alert-danger {
+    background: #40232c !important;
+    color: #ffcbd3 !important;
+}
+html[data-theme="dark"] .resident-page-content .btn-outline-primary {
+    color: var(--resident-accent) !important;
+    border-color: var(--resident-accent) !important;
+}
+html[data-theme="dark"] .resident-page-content .btn-outline-primary:hover {
+    background: var(--resident-accent) !important;
+    color: #111426 !important;
+}
+html[data-theme="dark"] .resident-page-content hr,
+html[data-theme="dark"] .resident-page-content .border,
+html[data-theme="dark"] .resident-page-content [class*="border-"] {
+    border-color: var(--resident-border) !important;
+}
+html[data-theme="dark"] .resident-page-content a:not(.btn):not(.my-room-payment-btn) {
+    color: var(--resident-accent);
+}
+html[data-theme="dark"] .resident-page-content .my-room-payment-btn,
+html[data-theme="dark"] .resident-page-content .btn-primary {
+    background: var(--resident-accent) !important;
+    border-color: var(--resident-accent) !important;
+    color: #111426 !important;
+}
+html[data-theme="dark"] .resident-page-content .my-room-payment-btn:hover,
+html[data-theme="dark"] .resident-page-content .btn-primary:hover {
+    background: var(--resident-accent-hover) !important;
+    color: #111426 !important;
+}
+html[data-theme="dark"] .resident-page-content .badge {
+    border: 1px solid rgba(255,255,255,.08);
+}
+@media (prefers-reduced-motion: reduce) {
+    .resident-theme-toggle { transition: none; }
+}
+
+
+
+/* Stay Details resident page */
+.resident-stay-page { max-width: 1200px; margin: 0 auto; padding: 26px 0; color: var(--resident-text); }
+.resident-stay-heading { display:flex; align-items:center; justify-content:space-between; gap:20px; margin-bottom:26px; }
+.resident-stay-eyebrow { display:block; margin-bottom:7px; color:#7168c9; font-size:11px; font-weight:700; letter-spacing:1.5px; }
+.resident-stay-heading h1 { margin:0 0 8px; font-size:30px; font-weight:750; color:var(--resident-text); }
+.resident-stay-heading p { margin:0; color:var(--resident-muted); }
+.resident-stay-total { min-width:130px; padding:15px 20px; border:1px solid var(--resident-border); border-radius:14px; background:var(--resident-surface); box-shadow:var(--resident-shadow); text-align:center; }
+.resident-stay-total strong { display:block; color:var(--resident-accent); font-size:25px; }
+.resident-stay-total span { color:var(--resident-muted); font-size:12px; }
+.resident-stay-panel { margin-bottom:22px; padding:26px; border:1px solid var(--resident-border); border-radius:17px; background:var(--resident-surface); color:var(--resident-text); box-shadow:var(--resident-shadow); }
+.resident-stay-panel-heading { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; margin-bottom:22px; }
+.resident-stay-panel-heading h2 { margin:0 0 6px; color:var(--resident-text); font-size:20px; font-weight:700; }
+.resident-stay-panel-heading p { margin:0; color:var(--resident-muted); font-size:13px; }
+.resident-stay-badge { display:inline-flex; align-items:center; padding:6px 11px; border-radius:20px; font-size:12px; font-weight:650; white-space:nowrap; }
+.resident-stay-badge.active { background:#e3f7eb; color:#177b46; }
+.resident-stay-badge.completed { background:#eeedff; color:#5549b4; }
+.resident-stay-badge.neutral { background:var(--resident-surface-2); color:var(--resident-muted); }
+.resident-stay-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.resident-stay-detail { padding:16px; border:1px solid var(--resident-border); border-radius:11px; background:var(--resident-surface-2); }
+.resident-stay-detail span { display:block; margin-bottom:7px; color:var(--resident-muted); font-size:12px; }
+.resident-stay-detail strong { color:var(--resident-text); font-size:16px; font-weight:650; overflow-wrap:anywhere; }
+.resident-stay-note { display:flex; align-items:flex-start; gap:10px; margin-top:18px; padding:14px 16px; border:1px solid var(--resident-border); border-radius:10px; background:var(--resident-surface-2); color:var(--resident-muted); font-size:13px; }
+.resident-stay-note i { margin-top:2px; color:var(--resident-accent); }
+.resident-stay-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; }
+.resident-stay-table-wrap { overflow-x:auto; }
+.resident-stay-table { width:100%; min-width:650px; border-collapse:collapse; }
+.resident-stay-table th { padding:13px 14px; background:var(--resident-surface-2); border-bottom:1px solid var(--resident-border); color:var(--resident-muted); font-size:11px; text-align:left; text-transform:uppercase; letter-spacing:.45px; }
+.resident-stay-table td { padding:15px 14px; border-bottom:1px solid var(--resident-border); color:var(--resident-text); font-size:13px; }
+.resident-stay-table tbody tr:last-child td { border-bottom:0; }
+.resident-stay-empty { padding:28px 18px; text-align:center; }
+.resident-stay-empty i { margin-bottom:12px; color:var(--resident-accent); font-size:28px; }
+.resident-stay-empty h3 { color:var(--resident-text); font-size:18px; font-weight:700; }
+.resident-stay-empty p { max-width:520px; margin:0 auto 18px; color:var(--resident-muted); }
+.resident-stay-empty.compact p { margin:0; }
+html[data-theme="dark"] .resident-stay-panel,
+html[data-theme="dark"] .resident-stay-total { background:var(--resident-surface); border-color:var(--resident-border); }
+html[data-theme="dark"] .resident-stay-detail,
+html[data-theme="dark"] .resident-stay-note { background:var(--resident-surface-2); border-color:var(--resident-border); }
+@media (max-width:768px) {
+    .resident-stay-heading { align-items:flex-start; flex-direction:column; }
+    .resident-stay-heading h1 { font-size:25px; }
+    .resident-stay-panel { padding:19px; }
+    .resident-stay-grid { gap:10px; }
+    .resident-stay-detail { padding:13px; }
+}
+@media (max-width:480px) {
+    .resident-stay-grid { grid-template-columns:1fr; }
+    .resident-stay-panel-heading { flex-direction:column; }
+    .resident-stay-actions .btn { width:100%; }
+}
+
+
+
+/* Resident pages with component-specific white backgrounds */
+html[data-theme="dark"] .resident-profile-page .profile-overview-card,
+html[data-theme="dark"] .resident-profile-page .profile-info-card,
+html[data-theme="dark"] .resident-profile-page .profile-additional-card,
+html[data-theme="dark"] .resident-payments-page .payments-panel,
+html[data-theme="dark"] .resident-complaints-page .complaint-form-card,
+html[data-theme="dark"] .resident-complaints-page .complaint-history-section,
+html[data-theme="dark"] .resident-complaints-page .resident-complaint-card,
+html[data-theme="dark"] .resident-complaints-page .complaint-response-box,
+html[data-theme="dark"] .resident-complaints-page .complaint-empty-state,
+html[data-theme="dark"] .resident-profile-page .profile-help-note,
+html[data-theme="dark"] .resident-profile-page .profile-info-item,
+html[data-theme="dark"] .resident-payments-page .payments-empty-state {
+    background: var(--resident-surface) !important;
+    color: var(--resident-text) !important;
+    border-color: var(--resident-border) !important;
+    box-shadow: var(--resident-shadow);
+}
+html[data-theme="dark"] .resident-profile-page .profile-info-item,
+html[data-theme="dark"] .resident-profile-page .profile-tag,
+html[data-theme="dark"] .resident-profile-page .profile-section-title,
+html[data-theme="dark"] .resident-payments-page .payments-table thead th,
+html[data-theme="dark"] .resident-complaints-page .complaint-section-heading,
+html[data-theme="dark"] .resident-complaints-page .complaint-history-heading {
+    color: var(--resident-text) !important;
+}
+html[data-theme="dark"] .resident-profile-page .profile-info-item span,
+html[data-theme="dark"] .resident-profile-page .profile-info-item small,
+html[data-theme="dark"] .resident-profile-page .profile-help-note,
+html[data-theme="dark"] .resident-payments-page .payments-panel-heading p,
+html[data-theme="dark"] .resident-complaints-page .resident-complaint-description,
+html[data-theme="dark"] .resident-complaints-page .complaint-awaiting-response {
+    color: var(--resident-muted) !important;
+}
+html[data-theme="dark"] .resident-payments-page .payments-table,
+html[data-theme="dark"] .resident-payments-page .payments-table td,
+html[data-theme="dark"] .resident-payments-page .payments-table th {
+    background: var(--resident-surface) !important;
+    color: var(--resident-text) !important;
+    border-color: var(--resident-border) !important;
+}
+html[data-theme="dark"] .resident-complaints-page input,
+html[data-theme="dark"] .resident-complaints-page textarea,
+html[data-theme="dark"] .resident-complaints-page select {
+    background: var(--resident-input) !important;
+    color: var(--resident-input-text) !important;
+    border-color: var(--resident-border) !important;
+}
+html[data-theme="dark"] .resident-complaints-page .resident-complaint-meta,
+html[data-theme="dark"] .resident-complaints-page .complaint-response-title {
+    color: var(--resident-muted) !important;
+}
