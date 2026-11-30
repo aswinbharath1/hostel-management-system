@@ -17,6 +17,7 @@ from complaints.models import Complaint
 from django.urls import reverse
 from notices.models import Notice
 from django.db.models import Q
+from residents.models import VacateRequest
 
 
 
@@ -55,6 +56,25 @@ def resident_dashboard(request):
         stay_status = 'Completed'
     else:
         stay_status = 'Not Started'
+
+    # Advance card shows the active allocation's advance, or the latest completed stay.
+    advance_allocation = active_allocation or previous_allocation
+    resident_advance = (
+        RentAdvance.objects.filter(
+            allocation=advance_allocation,
+            is_paid=True
+        ).first()
+        if advance_allocation else None
+    )
+    advance_amount = resident_advance.amount if resident_advance else Decimal('0.00')
+    advance_remaining = resident_advance.remaining_amount if resident_advance else Decimal('0.00')
+    pending_vacate_request = (
+        VacateRequest.objects.filter(
+            allocation=active_allocation,
+            status=VacateRequest.Status.PENDING
+        ).first()
+        if active_allocation else None
+    )
 
     # Calculate total outstanding rent
     fees = Fee.objects.filter(
@@ -195,6 +215,9 @@ def resident_dashboard(request):
     context = {
         'active_allocation': active_allocation,
         'pending_rent': pending_rent,
+        'advance_amount': advance_amount,
+        'advance_remaining': advance_remaining,
+        'pending_vacate_request': pending_vacate_request,
         'stay_status': stay_status,
         'pending_complaints': pending_complaints,
         'latest_notices': latest_notices,
@@ -375,6 +398,65 @@ def resident_rent_payments(request):
     )
 
 
+
+
+@login_required
+def resident_vacate_request(request):
+    if request.user.role != User.Role.RESIDENT:
+        return redirect('auth')
+    if not request.user.profile_completed:
+        return redirect('complete_profile')
+
+    allocation = Allocation.objects.filter(
+        resident=request.user,
+        is_active=True
+    ).select_related('bed', 'bed__room').first()
+
+    if not allocation:
+        messages.error(request, 'You do not have an active room allocation.')
+        return redirect('resident_dashboard')
+
+    existing_request = VacateRequest.objects.filter(
+        allocation=allocation,
+        status=VacateRequest.Status.PENDING
+    ).first()
+
+    if request.method == 'POST':
+        if existing_request:
+            messages.info(request, 'You already have a pending vacate request.')
+            return redirect('resident_vacate_request')
+
+        requested_date = parse_date(request.POST.get('requested_vacate_date', ''))
+        reason = request.POST.get('reason', '').strip()
+
+        if not requested_date:
+            messages.error(request, 'Please select a valid vacate date.')
+        elif requested_date < timezone.localdate():
+            messages.error(request, 'Vacate date cannot be in the past.')
+        else:
+            vacate_request = VacateRequest(
+                allocation=allocation,
+                requested_vacate_date=requested_date,
+                reason=reason
+            )
+            try:
+                vacate_request.full_clean()
+                vacate_request.save()
+                messages.success(request, 'Your vacate request has been sent to the Warden.')
+                return redirect('resident_vacate_request')
+            except ValidationError as error:
+                messages.error(request, str(error))
+
+    requests = VacateRequest.objects.filter(
+        allocation__resident=request.user
+    ).select_related('allocation', 'reviewed_by').order_by('-created_at')
+
+    return render(request, 'residents/vacate_request.html', {
+        'allocation': allocation,
+        'existing_request': existing_request,
+        'requests': requests,
+        'today': timezone.localdate(),
+    })
 
 
 @login_required
