@@ -74,6 +74,25 @@
             </div>
         </div>
 
+        <!-- Advance paid -->
+        <div class="col-md-6 col-xl-3">
+            <div class="resident-summary-card">
+                <div class="summary-card-top">
+                    <div class="summary-icon summary-icon-green">
+                        <i class="fa-solid fa-piggy-bank"></i>
+                    </div>
+                    <span class="summary-card-label">ADVANCE PAID</span>
+                </div>
+                <div class="summary-card-content">
+                    <h4>₹ {{ advance_amount|floatformat:2 }}</h4>
+                    <p>Unsettled: ₹ {{ advance_remaining|floatformat:2 }}</p>
+                    <a href="{% url 'resident_rent_payments' %}" class="summary-card-link">
+                        View advance details <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
         <!-- Complaints -->
         <div class="col-md-6 col-xl-3">
             <div class="resident-summary-card">
@@ -117,6 +136,24 @@
 
 
     
+
+    {% if active_allocation %}
+        <div class="dashboard-panel p-3 mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div>
+                    <h5 class="mb-1">Check-out</h5>
+                    {% if pending_vacate_request %}
+                        <p class="text-muted mb-0">Vacate request submitted for {{ pending_vacate_request.requested_vacate_date|date:"d M Y" }}. Awaiting Warden review.</p>
+                    {% else %}
+                        <p class="text-muted mb-0">Submit a vacate request when you plan to leave the hostel.</p>
+                    {% endif %}
+                </div>
+                {% if not pending_vacate_request %}
+                    <a href="{% url 'resident_vacate_request' %}" class="btn btn-outline-primary">Request to Vacate</a>
+                {% endif %}
+            </div>
+        </div>
+    {% endif %}
 
     <!-- Notices -->
         
