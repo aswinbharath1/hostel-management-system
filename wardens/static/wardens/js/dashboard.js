@@ -1,18 +1,57 @@
 document.addEventListener('DOMContentLoaded', function () {
 
-    // Sidebar toggle
+    // Responsive sidebar: desktop collapse, mobile drawer + overlay.
     const sidebar = document.getElementById('sidebar');
     const sidebarToggle = document.getElementById('sidebarToggle');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+    function closeMobileSidebar() {
+        if (!sidebar) return;
+        sidebar.classList.remove('mobile-open');
+        if (sidebarOverlay) sidebarOverlay.classList.remove('is-visible');
+        if (sidebarToggle) sidebarToggle.setAttribute('aria-expanded', 'false');
+        document.body.classList.remove('sidebar-open');
+    }
+
+    function openMobileSidebar() {
+        if (!sidebar) return;
+        sidebar.classList.add('mobile-open');
+        if (sidebarOverlay) sidebarOverlay.classList.add('is-visible');
+        if (sidebarToggle) sidebarToggle.setAttribute('aria-expanded', 'true');
+        document.body.classList.add('sidebar-open');
+    }
 
     if (sidebar && sidebarToggle) {
         sidebarToggle.addEventListener('click', function () {
-
             if (window.innerWidth <= 768) {
-                sidebar.classList.toggle('mobile-open');
+                sidebar.classList.contains('mobile-open')
+                    ? closeMobileSidebar()
+                    : openMobileSidebar();
             } else {
                 sidebar.classList.toggle('collapsed');
+                sidebarToggle.setAttribute(
+                    'aria-expanded',
+                    sidebar.classList.contains('collapsed') ? 'false' : 'true'
+                );
             }
+        });
 
+        if (sidebarOverlay) {
+            sidebarOverlay.addEventListener('click', closeMobileSidebar);
+        }
+
+        sidebar.querySelectorAll('.sidebar-menu a').forEach(function (link) {
+            link.addEventListener('click', function () {
+                if (window.innerWidth <= 768) closeMobileSidebar();
+            });
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') closeMobileSidebar();
+        });
+
+        window.addEventListener('resize', function () {
+            if (window.innerWidth > 768) closeMobileSidebar();
         });
     }
 
