@@ -16,6 +16,20 @@
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
+    <!-- Apply saved theme before styles render to avoid a light-mode flash -->
+    <script>
+        (function () {
+            try {
+                var savedTheme = localStorage.getItem('hostelmate-resident-theme');
+                if (savedTheme === 'dark') {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                }
+            } catch (error) {
+                // Theme still works for this page session if storage is unavailable.
+            }
+        })();
+    </script>
+
     <!-- Resident Dashboard CSS -->
     <link rel="stylesheet"
           href="{% static 'residents/css/dashboard.css' %}">
@@ -220,6 +234,16 @@
 
 
             <div class="navbar-right resident-navbar-right">
+
+                <!-- Theme toggle -->
+                <button type="button"
+                        class="resident-theme-toggle"
+                        id="residentThemeToggle"
+                        aria-label="Switch to dark mode"
+                        aria-pressed="false"
+                        title="Switch to dark mode">
+                    <i class="fa-solid fa-moon" aria-hidden="true"></i>
+                </button>
 
                 <!-- Notifications -->
                 <a href="{% url 'notification_list' %}"
