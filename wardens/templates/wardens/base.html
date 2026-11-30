@@ -66,6 +66,14 @@
             </li>
 
             <li>
+                <a href="{% url 'warden_vacate_requests' %}"
+                class="{% if request.resolver_match.url_name == 'warden_vacate_requests' %}active{% endif %}">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Vacate Requests</span>
+                </a>
+            </li>
+
+            <li>
                 <a href="{% url 'warden_allocation_history' %}"
                 class="{% if request.resolver_match.url_name == 'warden_allocation_history' %}active{% endif %}">
                     <i class="fa-solid fa-clock-rotate-left"></i>
