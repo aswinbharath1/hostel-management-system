@@ -7,6 +7,7 @@ from django.conf import settings
 from django.utils import timezone
 from django.db.models import Sum
 from django.core.validators import MinValueValidator
+from django.core.exceptions import ValidationError
 from allocations.models import Allocation
 
 
@@ -108,6 +109,17 @@ class Payment(models.Model):
     )
     paid_at = models.DateTimeField(default=timezone.now)
     notes = models.TextField(blank=True)
+
+    def clean(self):
+        if self.fee_id and self.amount:
+            existing_paid = self.fee.payments.exclude(pk=self.pk).aggregate(
+                total=Sum('amount')
+            )['total'] or 0
+            available_balance = self.fee.amount - existing_paid
+            if self.amount > available_balance:
+                raise ValidationError({
+                    'amount': f'Payment cannot exceed the outstanding balance of ₹{available_balance:.2f}.'
+                })
 
     def __str__(self):
         return f"{self.fee} - ₹{self.amount}"
