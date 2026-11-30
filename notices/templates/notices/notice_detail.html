@@ -1,0 +1,37 @@
+
+{% extends 'residents/base.html' %}
+
+{% block title %}{{ notice.title }} | HostelMate{% endblock %}
+
+{% block content %}
+
+<div class="resident-dashboard">
+
+    <div class="resident-dashboard-heading">
+        <div>
+            <p class="dashboard-eyebrow">HOSTEL NOTICE</p>
+            <h1>{{ notice.title }}</h1>
+            <p class="dashboard-subtitle">
+                Published {{ notice.created_at|date:"d M Y, h:i A" }}
+            </p>
+        </div>
+    </div>
+
+    <div class="resident-dashboard-panel notice-detail-panel">
+
+        <div class="notice-detail-message">
+            {{ notice.message|linebreaks }}
+        </div>
+
+        <div class="dashboard-panel-footer">
+            <a href="{% url 'notices:notices_list' %}">
+                <i class="fa-solid fa-arrow-left"></i>
+                Back to Notices
+            </a>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

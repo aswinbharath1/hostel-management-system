@@ -1,0 +1,139 @@
+
+{% extends 'wardens/base.html' %}
+
+{% block title %}Manage Notices | HostelMate{% endblock %}
+
+{% block content %}
+
+<div class="warden-notice-page">
+
+    <!-- Page Header -->
+    <div class="warden-notice-header">
+        <div>
+            <p class="warden-notice-eyebrow">HOSTEL MANAGEMENT</p>
+            <h1>Manage Notices</h1>
+            <p class="warden-notice-subtitle">
+                Create and manage resident announcements.
+            </p>
+        </div>
+
+        <a href="{% url 'notices:notice_create' %}"
+           class="warden-notice-btn">
+            <i class="fa-solid fa-plus"></i>
+            Create Notice
+        </a>
+    </div>
+
+    <!-- Notices Panel -->
+    <div class="warden-notice-panel">
+
+        <div class="warden-notice-panel-heading">
+            <h2>All Notices</h2>
+            <span class="warden-notice-muted">
+                {{ notices|length }} notice{{ notices|length|pluralize }}
+            </span>
+        </div>
+
+        {% if notices %}
+
+            <div class="table-responsive">
+                <table class="warden-notice-table">
+                    <thead>
+                        <tr>
+                            <th>Notice</th>
+                            <th>Category</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for notice in notices %}
+                            <tr>
+                                <td>
+                                    <strong class="warden-notice-title">
+                                        {{ notice.title }}
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    {% if notice.target_category %}
+                                        {{ notice.target_category.name }}
+                                    {% else %}
+                                        <span class="warden-notice-muted">
+                                            All Residents
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if notice.is_published and notice.is_active %}
+                                        <span class="warden-notice-status warden-notice-status-published">
+                                            Published
+                                        </span>
+                                    {% elif not notice.is_active %}
+                                        <span class="warden-notice-status warden-notice-status-inactive">
+                                            Inactive
+                                        </span>
+                                    {% else %}
+                                        <span class="warden-notice-status warden-notice-status-draft">
+                                            Draft
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {{ notice.created_at|date:"d M Y" }}
+                                </td>
+
+                                <td>
+                                    <div class="notice-table-actions">
+
+                                        <a href="{% url 'notices:notice_edit' notice.id %}"
+                                        class="notice-action-edit">
+                                            <i class="fa-solid fa-pen"></i>
+                                            Edit
+                                        </a>
+
+                                        <form method="POST"
+                                            action="{% url 'notices:notice_delete' notice.id %}">
+                                            {% csrf_token %}
+
+                                            <button type="submit"
+                                                    class="notice-action-delete"
+                                                    onclick="return confirm('Delete this notice?');">
+                                                <i class="fa-solid fa-trash"></i>
+                                                Delete
+                                            </button>
+                                        </form>
+
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        {% else %}
+
+            <div class="warden-notice-empty">
+                <i class="fa-regular fa-bell"></i>
+                <h3>No notices created yet</h3>
+                <p>Create your first hostel notice to keep residents informed.</p>
+
+                <a href="{% url 'notices:notice_create' %}"
+                   class="warden-notice-btn">
+                    <i class="fa-solid fa-plus"></i>
+                    Create Notice
+                </a>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

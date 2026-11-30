@@ -5,94 +5,266 @@
 
 {% block content %}
 
-<div class="dashboard-heading">
-    <div>
-        <h1 style='color:red'>Welcome, </h1>
-         <h2 style="color: #272757"> {{ request.user.full_name|default:request.user.username }}<h2> 
+<div class="resident-dashboard">
+
+    <!-- Welcome heading -->
+    <div class="resident-dashboard-heading">
+        <div>
+            <p class="dashboard-eyebrow">RESIDENT PORTAL</p>
+            <h1>
+                Welcome,
+                <span>{{ request.user.full_name|default:request.user.username }}</span>
+            </h1>
+            <p class="dashboard-subtitle">
+                Here's an overview of your hostel stay.
+            </p>
+        </div>
+
+        <div class="dashboard-welcome-icon">
+            <i class="fa-solid fa-house-user"></i>
+        </div>
     </div>
-</div>
 
-<!-- Summary Cards -->
-<div class="row g-4 mt-2">
+    <!-- Summary cards -->
+    <div class="row g-4 dashboard-summary-row">
 
-    <div class="col-md-6 col-xl-3">
-        <div class="summary-card">
-            <div class="card-icon">
-                <i class="fa-solid fa-bed"></i>
-            </div>
-            <div>
-                <p>My Room</p>
-                <h4>
+        <!-- My room -->
+        <div class="col-md-6 col-xl-3">
+            <div class="resident-summary-card">
+                <div class="summary-card-top">
+                    <div class="summary-icon summary-icon-purple">
+                        <i class="fa-solid fa-bed"></i>
+                    </div>
+                    <span class="summary-card-label">MY ROOM</span>
+                </div>
+
+                <div class="summary-card-content">
                     {% if active_allocation %}
-                        {{ active_allocation.bed.room.room_number }}
+                        <h4>
+                            {{ active_allocation.bed.room.room_number }}
+                        </h4>
+                        <p>
+                            {{ active_allocation.bed.room.floor.building.name }}
+                        </p>
+                        <small>
+                            {{ active_allocation.bed.room.room_type }}
+                        </small>
                     {% else %}
-                        Not Allocated
+                        <h4>Not Allocated</h4>
+                        <p>No room assigned yet</p>
                     {% endif %}
-                </h4>
+                </div>
             </div>
         </div>
+
+        <!-- Pending rent -->
+        <div class="col-md-6 col-xl-3">
+            <div class="resident-summary-card">
+                <div class="summary-card-top">
+                    <div class="summary-icon summary-icon-orange">
+                        <i class="fa-solid fa-wallet"></i>
+                    </div>
+                    <span class="summary-card-label">PENDING RENT</span>
+                </div>
+
+                <div class="summary-card-content">
+                    <h4>₹ {{ pending_rent|floatformat:2 }}</h4>
+                    <p>Outstanding rent balance</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Complaints -->
+        <div class="col-md-6 col-xl-3">
+            <div class="resident-summary-card">
+                <div class="summary-card-top">
+                    <div class="summary-icon summary-icon-blue">
+                        <i class="fa-solid fa-comments"></i>
+                    </div>
+                    <span class="summary-card-label">COMPLAINTS</span>
+                </div>
+
+                <div class="summary-card-content">
+                    <h4>{{ pending_complaints }} Pending</h4>
+                    <p>Awaiting completion</p>
+                    <a href="{% url 'resident_complaints' %}"
+                       class="summary-card-link">
+                        View complaints
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stay status -->
+        <div class="col-md-6 col-xl-3">
+            <div class="resident-summary-card">
+                <div class="summary-card-top">
+                    <div class="summary-icon summary-icon-green">
+                        <i class="fa-solid fa-calendar-check"></i>
+                    </div>
+                    <span class="summary-card-label">STAY STATUS</span>
+                </div>
+
+                <div class="summary-card-content">
+                    <h4>{{ stay_status }}</h4>
+                    <p>Your current accommodation status</p>
+                </div>
+            </div>
+        </div>
+
     </div>
 
-    <div class="col-md-6 col-xl-3">
-        <div class="summary-card">
-            <div class="card-icon">
-                <i class="fa-solid fa-wallet"></i>
-            </div>
+
+    
+
+    <!-- Notices -->
+        
+                {% if latest_notices %}
+                    <div class="dashboard-recent-notices">
+
+                        {% for notice in latest_notices %}
+                            <a href="{% url 'notices:notice_detail' notice.id %}"
+                               class="dashboard-notice-item">
+
+                                <div class="dashboard-notice-icon">
+                                    <i class="fa-solid fa-bullhorn"></i>
+                                </div>
+
+                                <div class="dashboard-notice-content">
+                                    <h6>{{ notice.title }}</h6>
+
+                                    <p>
+                                        {{ notice.message|truncatechars:75 }}
+                                    </p>
+
+                                    <small>
+                                        {{ notice.created_at|date:"d M Y" }}
+                                    </small>
+                                </div>
+
+                            </a>
+                        {% endfor %}
+
+                    </div>
+
+                    <div class="dashboard-panel-footer">
+                        <a href="{% url 'notices:notices_list' %}">
+                            View all notices
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                    </div>
+
+                {% else %}
+                    <div class="dashboard-notices-empty">
+                        <i class="fa-regular fa-bell"></i>
+                        <h6>No recent notices</h6>
+                        <p>New hostel announcements will appear here.</p>
+                    </div>
+                {% endif %}
+
+    
+    <!-- Category-specific dashboard section -->
+    <div class="resident-category-dashboard">
+
+        <div class="category-dashboard-heading">
             <div>
-                <p>Pending Rent</p>
-                <h4>₹ {{ pending_rent|floatformat:2 }}</h4>
+                <span class="category-dashboard-label">
+                    {{ category_name }}
+                </span>
+
+                <h4>{{ category_heading }}</h4>
+
+                <p>{{ category_description }}</p>
+            </div>
+
+            <div class="category-dashboard-icon">
+                <i class="fa-solid fa-user-check"></i>
             </div>
         </div>
+
+        <div class="row g-3 category-quick-actions">
+
+            {% for action in quick_actions %}
+                <div class="col-md-6 col-xl-3">
+                    <a href="{{ action.url }}"
+                       class="category-quick-action">
+
+                        <div class="quick-action-icon">
+                            <i class="fa-solid {{ action.icon }}"></i>
+                        </div>
+
+                        <div class="quick-action-content">
+                            <h6>{{ action.label }}</h6>
+                            <p>{{ action.description }}</p>
+                        </div>
+
+                        <i class="fa-solid fa-arrow-right quick-action-arrow"></i>
+                    </a>
+                </div>
+            {% endfor %}
+
+        </div>
+
     </div>
+    <!-- Profile and notices -->
+    <div class="row g-4 dashboard-main-row">
 
-    <div class="col-md-6 col-xl-3">
-        <div class="summary-card">
-            <div class="card-icon">
-                <i class="fa-solid fa-comments"></i>
-            </div>
-            <div>
-                <p>Complaints</p>
-                <h4>0 Pending</h4>
+        <!-- Profile -->
+        <div class="col-lg-7">
+            <div class="resident-dashboard-panel">
+
+                <div class="dashboard-panel-heading">
+                    <div class="dashboard-panel-icon">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                    <div>
+                        <h5>My Profile</h5>
+                        <p>Your registered personal details</p>
+                    </div>
+                </div>
+
+                <div class="resident-profile-details">
+
+                    <div class="profile-detail-item">
+                        <span>Full Name</span>
+                        <strong>{{ request.user.full_name|default:"—" }}</strong>
+                    </div>
+
+                    <div class="profile-detail-item">
+                        <span>Email Address</span>
+                        <strong>{{ request.user.email|default:"—" }}</strong>
+                    </div>
+
+                    <div class="profile-detail-item">
+                        <span>Phone Number</span>
+                        <strong>{{ request.user.phone_number|default:"—" }}</strong>
+                    </div>
+
+                    <div class="profile-detail-item">
+                        <span>Resident Category</span>
+                        <strong>
+                            {{ request.user.category.name|default:"Not selected" }}
+                        </strong>
+                    </div>
+
+                </div>
+
+                <div class="dashboard-panel-footer">
+                    <a href="{% url 'resident_profile' %}">
+                        View Profile
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+
             </div>
         </div>
-    </div>
 
-    <div class="col-md-6 col-xl-3">
-        <div class="summary-card">
-            <div class="card-icon">
-                <i class="fa-solid fa-calendar-check"></i>
-            </div>
-            <div>
-                <p>Stay Status</p>
-                <h4>{{ stay_status }}</h4>
-            </div>
-        </div>
-    </div>
+        
 
-</div>
 
-<!-- Profile and Notices -->
-<div class="row g-4 mt-2">
-
-    <div class="col-lg-7">
-        <div class="dashboard-panel">
-            <h5>My Profile</h5>
-
-            <p><strong>Name:</strong> {{ request.user.full_name }}</p>
-            <p><strong>Email:</strong> {{ request.user.email }}</p>
-            <p><strong>Phone:</strong> {{ request.user.phone_number }}</p>
-            <p><strong>Category:</strong>{{ request.user.category.name|default:"Not selected" }}</p>
-        </div>
-    </div>
-
-    <div class="col-lg-5">
-        <div class="dashboard-panel">
-            <h5>Recent Notices</h5>
-            <p class="text-muted">No notices available currently.</p>
-        </div>
     </div>
 
 </div>
 
 {% endblock %}
-

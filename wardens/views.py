@@ -827,10 +827,20 @@ def verify_razorpay_payment(request):
             fee_id = online_order.fee_id
 
             if online_order.status == OnlinePaymentOrder.Status.PAID:
-                messages.info(request, 'This payment has already been recorded.')
+                payment = get_object_or_404(
+                    Payment,
+                    transaction_ref=online_order.razorpay_payment_id,
+                    fee__allocation__resident=request.user
+                )
+
+                messages.info(
+                    request,
+                    'This payment has already been recorded.'
+                )
+
                 return redirect(
-                    'resident_create_payment_order',
-                    fee_id=online_order.fee_id
+                    'payment_receipt',
+                    payment_id=payment.id
                 )
 
             if online_order.status != OnlinePaymentOrder.Status.CREATED:
@@ -882,11 +892,18 @@ def verify_razorpay_payment(request):
             online_order.status = OnlinePaymentOrder.Status.PAID
             online_order.save(update_fields=['status'])
 
-        messages.success(request, 'Payment verified and recorded successfully.')
+        payment = Payment.objects.get(
+            transaction_ref=razorpay_payment_id
+        )
+
+        messages.success(
+            request,
+            'Payment verified and recorded successfully.'
+        )
 
         return redirect(
-            'resident_create_payment_order',
-            fee_id=online_order.fee_id
+            'resident_payment_receipt',
+            payment_id=payment.id
         )
 
     except Exception:
@@ -903,4 +920,88 @@ def verify_razorpay_payment(request):
 
         return redirect('resident_dashboard')
 
+
+@login_required
+@require_POST
+def check_in_resident(request, allocation_id):
+    User = get_user_model()
+
+    if request.user.role != User.Role.WARDEN:
+        return redirect('auth')
+
+    allocation = get_object_or_404(
+        Allocation,
+        id=allocation_id,
+        is_active=True
+    )
+
+    if allocation.checked_in_at:
+        messages.warning(request, "Resident has already checked in.")
+        return redirect('warden_allocation_list')
+
+    allocation.checked_in_at = timezone.now()
+    allocation.save(update_fields=['checked_in_at'])
+
+    messages.success(request, "Resident checked in successfully.")
+    return redirect('warden_allocation_list')
+
+@login_required
+def allocation_history(request):
+    User = get_user_model()
+
+    if request.user.role != User.Role.WARDEN:
+        return redirect('auth')
+
+    allocations = Allocation.objects.filter(
+        is_active=False
+    ).select_related(
+        'resident',
+        'bed',
+        'bed__room',
+        'bed__room__floor',
+        'bed__room__floor__building'
+    ).order_by('-vacated_on', '-allocated_on')
+
+    search_query = request.GET.get('search', '').strip()
+
+    if search_query:
+        allocations = allocations.filter(
+            Q(resident__full_name__icontains=search_query) |
+            Q(resident__email__icontains=search_query) |
+            Q(bed__room__room_number__icontains=search_query) |
+            Q(bed__bed_number__icontains=search_query)
+        )
+
+    per_page = request.GET.get('per_page', '10')
+
+    if per_page not in ['10', '15', '25', '50']:
+        per_page = '10'
+
+    paginator = Paginator(allocations, int(per_page))
+    page_obj = paginator.get_page(request.GET.get('page'))
+    today = timezone.localdate()
+
+    for allocation in page_obj.object_list:
+        if allocation.vacated_on and allocation.allocated_on:
+            allocation.stay_duration = (
+                allocation.vacated_on - allocation.allocated_on
+            ).days
+        else:
+            allocation.stay_duration = (
+                today - allocation.allocated_on
+            ).days
+
+    context = {
+        'allocations': page_obj.object_list,
+        'page_obj': page_obj,
+        'search_query': search_query,
+        'per_page': per_page,
+        'total_allocations': paginator.count,
+    }
+
+    return render(
+        request,
+        'wardens/allocation_history.html',
+        context
+    )
 

@@ -25,6 +25,11 @@ class Allocation(models.Model):
 
     is_active = models.BooleanField(default=True)
 
+    checked_in_at = models.DateTimeField(
+                    null=True,
+                    blank=True
+                    )
+
     class Meta:
         ordering = ['-allocated_on']
 

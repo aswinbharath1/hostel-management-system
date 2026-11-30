@@ -3,12 +3,17 @@
 
 {% block content %}
 
-<div class="container py-4">
+<div class="accommodation-page">
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <!-- Page heading -->
+    <div class="accommodation-heading">
         <div>
             <h2>Accommodation Request</h2>
-            <p class="text-muted">Request a room at the hostel.</p>
+            <p>Request a room and manage your hostel accommodation.</p>
+        </div>
+
+        <div class="accommodation-heading-icon">
+            <i class="fa-solid fa-bed"></i>
         </div>
     </div>
 
@@ -23,209 +28,259 @@
         {% endfor %}
     {% endif %}
 
-    <!-- Request Form -->
-    <div class="card shadow-sm mb-4">
-        <div class="card-header">
-            <h5 class="mb-0">New Accommodation Request</h5>
+    <!-- New request form -->
+    <div class="accommodation-card">
+
+        <div class="accommodation-card-heading">
+            <div class="accommodation-icon">
+                <i class="fa-solid fa-file-circle-plus"></i>
+            </div>
+            <div>
+                <h5>New Accommodation Request</h5>
+                <p>Choose your preferred room type and stay dates.</p>
+            </div>
         </div>
 
-        <div class="card-body">
+        <form method="POST">
+            {% csrf_token %}
 
-            <form method="POST">
-                {% csrf_token %}
+            <div class="row g-3">
 
-                <div class="row">
+                <div class="col-md-6">
+                    <label class="form-label">Preferred Room Type</label>
+                    <select name="preferred_room_type"
+                            class="form-select" required>
+                        <option value="">Select room type</option>
 
-                    <div class="col-md-6 mb-3">
-                        <label class="form-label">Preferred Room Type</label>
-                        <select name="preferred_room_type"
-                                class="form-select" required>
-                            <option value="">Select room type</option>
-
-                            {% for value, label in room_type_choices %}
-                                <option value="{{ value }}">
-                                    {{ label }}
-                                </option>
-                            {% endfor %}
-                        </select>
-                    </div>
-
-                    <div class="col-md-6 mb-3">
-                        <label class="form-label">Preferred Check-in Date</label>
-                        <input type="date"
-                               name="requested_check_in"
-                               class="form-control"
-                               min="{{ today|date:'Y-m-d' }}"
-                               required>
-                    </div>
-
-                    <div class="col-md-6 mb-3">
-                        <label class="form-label">Expected Check-out Date</label>
-                        <input type="date"
-                               name="expected_check_out"
-                               class="form-control"
-                               required>
-                    </div>
-
-                    <div class="col-12 mb-3">
-                        <label class="form-label">Additional Requirements</label>
-                        <textarea name="additional_notes"
-                                  class="form-control"
-                                  rows="3"
-                                  placeholder="Any additional requirements (optional)"></textarea>
-                    </div>
-
+                        {% for value, label in room_type_choices %}
+                            <option value="{{ value }}">
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
                 </div>
 
-                <button type="submit" class="btn btn-primary">
+                <div class="col-md-6">
+                    <label class="form-label">Preferred Check-in Date</label>
+                    <input type="date"
+                           name="requested_check_in"
+                           class="form-control"
+                           min="{{ today|date:'Y-m-d' }}"
+                           required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Expected Check-out Date</label>
+                    <input type="date"
+                           name="expected_check_out"
+                           class="form-control"
+                           min="{{ today|date:'Y-m-d' }}"
+                           required>
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label">Additional Requirements</label>
+                    <textarea name="additional_notes"
+                              class="form-control"
+                              rows="3"
+                              placeholder="Any additional requirements (optional)"></textarea>
+                </div>
+
+            </div>
+
+            <div class="accommodation-form-footer">
+                <button type="submit" class="accommodation-primary-btn">
+                    <i class="fa-solid fa-paper-plane me-2"></i>
                     Submit Request
                 </button>
+            </div>
 
-            </form>
-        </div>
+        </form>
     </div>
 
-    <!-- Previous Requests -->
-    <div class="card shadow-sm">
-        <div class="card-header">
-            <h5 class="mb-0">My Accommodation Requests</h5>
+    <!-- Previous requests -->
+    <div class="accommodation-card">
+
+        <div class="accommodation-card-heading">
+            <div class="accommodation-icon">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+            </div>
+            <div>
+                <h5>My Accommodation Requests</h5>
+                <p>Track your submitted requests and reservation status.</p>
+            </div>
         </div>
 
-        <div class="card-body">
+        {% if requests %}
 
-            {% if requests %}
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle">
-                        <thead>
+            <div class="table-responsive">
+                <table class="table accommodation-table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Room Type</th>
+                            <th>Check-in</th>
+                            <th>Check-out</th>
+                            <th>Requested On</th>
+                            <th>Status</th>
+                            <th>Reservation</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in requests %}
                             <tr>
-                                <th>Room Type</th>
-                                <th>Check-in</th>
-                                <th>Check-out</th>
-                                <th>Requested On</th>
-                                <th>Status</th>
-                                <th>Reservation</th>
-                            </tr>
-                        </thead>
+                                <td class="accommodation-room-type">
+                                    {{ item.get_preferred_room_type_display }}
+                                </td>
 
-                        <tbody>
-                            {% for item in requests %}
-                                <tr>
-                                    <td>{{ item.get_preferred_room_type_display }}</td>
-                                    <td>{{ item.requested_check_in|date:"d M Y" }}</td>
-                                    <td>{{ item.expected_check_out|date:"d M Y" }}</td>
-                                    <td>{{ item.created_at|date:"d M Y" }}</td>
-                                    <td>
-                                        {% if item.status == 'PENDING' %}
-                                            <span class="badge bg-warning text-dark">Pending</span>
-                                        {% elif item.status == 'APPROVED' %}
-                                            <span class="badge bg-success">Approved</span>
-                                        {% elif item.status == 'REJECTED' %}
-                                            <span class="badge bg-danger">Rejected</span>
-                                        {% else %}
-                                            <span class="badge bg-secondary">{{ item.get_status_display }}</span>
-                                        {% endif %}
-                                    </td>
-                                    <td>
-                                        {% if item.reservation %}
+                                <td>
+                                    {{ item.requested_check_in|date:"d M Y" }}
+                                </td>
 
-                                            {% if item.reservation.status == 'CONFIRMED' %}
-                                                <span class="badge bg-success">Confirmed</span>
+                                <td>
+                                    {{ item.expected_check_out|date:"d M Y" }}
+                                </td>
 
-                                            {% elif item.reservation.status == 'CANCELLED' %}
-                                                <span class="badge bg-danger">Cancelled</span>
+                                <td>
+                                    {{ item.created_at|date:"d M Y" }}
+                                </td>
 
-                                            {% elif item.reservation.status == 'COMPLETED' %}
-                                                <span class="badge bg-primary">Completed</span>
+                                <td>
+                                    {% if item.status == 'PENDING' %}
+                                        <span class="accommodation-badge badge-pending">
+                                            Pending
+                                        </span>
+                                    {% elif item.status == 'APPROVED' %}
+                                        <span class="accommodation-badge badge-approved">
+                                            Approved
+                                        </span>
+                                    {% elif item.status == 'REJECTED' %}
+                                        <span class="accommodation-badge badge-rejected">
+                                            Rejected
+                                        </span>
+                                    {% else %}
+                                        <span class="accommodation-badge badge-neutral">
+                                            {{ item.get_status_display }}
+                                        </span>
+                                    {% endif %}
+                                </td>
 
-                                            {% elif item.reservation.status == 'EXPIRED' %}
-                                                <span class="badge bg-secondary">Expired</span>
-
-                                            {% endif %}
-
-                                        {% elif item.status == 'APPROVED' %}
-                                            <span class="badge bg-warning text-dark">
-                                                Reservation not found
+                                <td>
+                                    {% if item.reservation %}
+                                        {% if item.reservation.status == 'CONFIRMED' %}
+                                            <span class="accommodation-badge badge-approved">
+                                                Confirmed
                                             </span>
-
+                                        {% elif item.reservation.status == 'CANCELLED' %}
+                                            <span class="accommodation-badge badge-rejected">
+                                                Cancelled
+                                            </span>
+                                        {% elif item.reservation.status == 'COMPLETED' %}
+                                            <span class="accommodation-badge badge-completed">
+                                                Completed
+                                            </span>
+                                        {% elif item.reservation.status == 'EXPIRED' %}
+                                            <span class="accommodation-badge badge-neutral">
+                                                Expired
+                                            </span>
                                         {% else %}
-                                            <span class="text-muted">—</span>
+                                            <span class="accommodation-badge badge-neutral">
+                                                {{ item.reservation.get_status_display }}
+                                            </span>
                                         {% endif %}
-                                    </td>
-                                </tr>
-                            {% endfor %}
-                        </tbody>
 
-                    </table>
+                                    {% elif item.status == 'APPROVED' %}
+                                        <span class="accommodation-badge badge-pending">
+                                            Reservation not found
+                                        </span>
+                                    {% else %}
+                                        <span class="text-muted">—</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        {% else %}
+
+            <div class="accommodation-empty-state">
+                <i class="fa-regular fa-clipboard"></i>
+                <h6>No accommodation requests yet</h6>
+                <p>Your submitted requests will appear here.</p>
+            </div>
+
+        {% endif %}
+    </div>
+
+    <!-- Current bed allocation -->
+    <div class="accommodation-card">
+
+        <div class="accommodation-card-heading">
+            <div class="accommodation-icon">
+                <i class="fa-solid fa-house-user"></i>
+            </div>
+            <div>
+                <h5>Current Bed Allocation</h5>
+                <p>Your currently assigned hostel room and bed.</p>
+            </div>
+        </div>
+
+        {% if active_allocation %}
+
+            <div class="allocation-details-grid">
+
+                <div class="allocation-detail">
+                    <small>Building</small>
+                    <h6>
+                        {{ active_allocation.bed.room.floor.building.name }}
+                    </h6>
                 </div>
 
-            {% else %}
-                <p class="text-muted mb-0">
-                    You haven't submitted any accommodation requests yet.
-                </p>
-            {% endif %}
+                <div class="allocation-detail">
+                    <small>Floor</small>
+                    <h6>
+                        {{ active_allocation.bed.room.floor.floor_number }}
+                    </h6>
+                </div>
 
-        </div>
-    </div>
+                <div class="allocation-detail">
+                    <small>Room Number</small>
+                    <h6>
+                        {{ active_allocation.bed.room.room_number }}
+                    </h6>
+                </div>
 
-        <div class="card shadow-sm mt-4">
-            <div class="card-header">
-                <h5 class="mb-0">Current Bed Allocation</h5>
+                <div class="allocation-detail">
+                    <small>Bed Number</small>
+                    <h6>
+                        {{ active_allocation.bed.bed_number }}
+                    </h6>
+                </div>
+
             </div>
 
-            <div class="card-body">
+            <div class="allocation-confirmed">
+                <i class="fa-solid fa-circle-check"></i>
+                Currently Allocated
+            </div>
 
-                {% if active_allocation %}
+        {% else %}
 
-                    <div class="row">
-
-                        <div class="col-md-6 mb-3">
-                            <small class="text-muted">Building</small>
-                            <h6>
-                                {{ active_allocation.bed.room.floor.building.name }}
-                            </h6>
-                        </div>
-
-                        <div class="col-md-6 mb-3">
-                            <small class="text-muted">Floor</small>
-                            <h6>
-                                {{ active_allocation.bed.room.floor.floor_number }}
-                            </h6>
-                        </div>
-
-                        <div class="col-md-6 mb-3">
-                            <small class="text-muted">Room Number</small>
-                            <h6>
-                                {{ active_allocation.bed.room.room_number }}
-                            </h6>
-                        </div>
-
-                        <div class="col-md-6 mb-3">
-                            <small class="text-muted">Bed Number</small>
-                            <h6>
-                                {{ active_allocation.bed.bed_number }}
-                            </h6>
-                        </div>
-
-                        <div class="col-12">
-                            <span class="badge bg-success">
-                                Currently Allocated
-                            </span>
-                        </div>
-
-                    </div>
-
-                {% else %}
-
-                    <p class="text-muted mb-0">
-                        No bed has been allocated to you yet.
+            <div class="allocation-empty">
+                <i class="fa-solid fa-bed"></i>
+                <div>
+                    <h6>No bed allocated yet</h6>
+                    <p>
                         Your Warden will assign a bed after reservation confirmation.
                     </p>
-
-                {% endif %}
-
+                </div>
             </div>
-        </div>
 
+        {% endif %}
+
+    </div>
 
 </div>
 

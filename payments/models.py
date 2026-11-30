@@ -20,6 +20,7 @@ class Fee(models.Model):
 
     period_start = models.DateField()
     period_end = models.DateField()
+
     amount = models.DecimalField(
         max_digits=10,
         decimal_places=2,
@@ -43,33 +44,29 @@ class Fee(models.Model):
         result = self.payments.aggregate(
             total=Sum('amount')
         )['total']
+
         return result or 0
 
     @property
     def balance(self):
         return self.amount - self.total_paid
 
-    
-        @property
-        def status(self):
-            if self.balance <= 0:
-                return 'PAID'
+    @property
+    def status(self):
+        if self.balance <= 0:
+            return 'PAID'
 
-            if self.total_paid > 0:
-                deadline = self.due_date.replace(day=10)
+        if timezone.localdate() > self.due_date:
+            return 'OVERDUE'
 
-                if timezone.localdate() > deadline:
-                    return 'OVERDUE'
+        if self.total_paid > 0:
+            return 'PARTIALLY_PAID'
 
-                return 'PARTIALLY_PAID'
+        return 'PENDING'
 
-            if timezone.localdate() > self.due_date:
-                return 'OVERDUE'
+    def __str__(self):
+        return f"{self.allocation.resident} - {self.period_start}"
 
-            return 'PENDING'
-
-        def __str__(self):
-            return f"{self.allocation.resident} - {self.period_start}"
 
 class Payment(models.Model):
 
@@ -214,6 +211,12 @@ class OnlinePaymentOrder(models.Model):
     razorpay_order_id = models.CharField(
         max_length=100,
         unique=True
+    )
+    razorpay_payment_id = models.CharField(
+        max_length=100,
+        unique=True,
+        null=True,
+        blank=True
     )
 
     status = models.CharField(

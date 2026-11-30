@@ -1,0 +1,217 @@
+
+{% extends 'wardens/base.html' %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <h2>Complaint Management</h2>
+    <p class="text-muted">
+        Review resident complaints and update their progress.
+    </p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Search and filter -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+
+                <div class="col-md-6">
+                    <input
+                        type="text"
+                        name="search"
+                        class="form-control"
+                        placeholder="Search complaint or resident..."
+                        value="{{ search }}"
+                    >
+                </div>
+
+                <div class="col-md-4">
+                    <select name="status" class="form-select">
+                        <option value="">All Statuses</option>
+
+                        {% for value, label in statuses %}
+                            <option
+                                value="{{ value }}"
+                                {% if selected_status == value %}selected{% endif %}
+                            >
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        Filter
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <!-- Complaint list -->
+    
+<!-- Complaint History -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">Complaint History</h5>
+    </div>
+
+    <div class="card-body">
+
+        <div class="accordion" id="complaintsAccordion">
+
+            {% for complaint in complaints %}
+
+                <div class="accordion-item">
+
+                    <h2 class="accordion-header"
+                        id="heading{{ complaint.id }}">
+
+                        <button
+                            class="accordion-button collapsed py-3"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#complaint{{ complaint.id }}"
+                            aria-expanded="false"
+                            aria-controls="complaint{{ complaint.id }}"
+                        >
+
+                            <div class="w-100 pe-3">
+
+                                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+                                    <strong>
+                                        {{ complaint.title }}
+                                    </strong>
+
+                                    <span class="badge bg-secondary">
+                                        {{ complaint.get_status_display }}
+                                    </span>
+
+                                </div>
+
+                                <small class="text-muted d-block mt-1">
+                                    {{ complaint.resident.full_name }}
+                                    · {{ complaint.get_facility_display }}
+                                    · {{ complaint.created_at|date:"d M Y, h:i A" }}
+                                </small>
+
+                            </div>
+
+                        </button>
+
+                    </h2>
+
+                    <!-- Expandable complaint details -->
+                    <div
+                        id="complaint{{ complaint.id }}"
+                        class="accordion-collapse collapse"
+                        aria-labelledby="heading{{ complaint.id }}"
+                        data-bs-parent="#complaintsAccordion"
+                    >
+
+                        <div class="accordion-body">
+
+                            <p>
+                                <strong>Description:</strong>
+                                {{ complaint.description }}
+                            </p>
+
+                            <p>
+                                <strong>Submitted:</strong>
+                                {{ complaint.created_at|date:"d M Y, h:i A" }}
+                            </p>
+
+                            <hr>
+
+                            <form
+                                method="POST"
+                                action="{% url 'update_complaint' complaint.id %}"
+                            >
+                                {% csrf_token %}
+
+                                <div class="row g-3">
+
+                                    <div class="col-md-4">
+                                        <label class="form-label">
+                                            Status
+                                        </label>
+
+                                        <select
+                                            name="status"
+                                            class="form-select"
+                                            required
+                                        >
+                                            {% for value, label in statuses %}
+                                                <option
+                                                    value="{{ value }}"
+                                                    {% if complaint.status == value %}selected{% endif %}
+                                                >
+                                                    {{ label }}
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+
+                                    <div class="col-md-8">
+                                        <label class="form-label">
+                                            Response to Resident
+                                        </label>
+
+                                        <textarea
+                                            name="response"
+                                            class="form-control"
+                                            rows="2"
+                                            placeholder="Enter an update or response..."
+                                        >{{ complaint.response }}</textarea>
+                                    </div>
+
+                                </div>
+
+                                <button
+                                    type="submit"
+                                    class="btn btn-primary mt-3"
+                                >
+                                    Update Complaint
+                                </button>
+
+                            </form>
+
+                            {% if complaint.handled_by %}
+                                <small class="text-muted d-block mt-2">
+                                    Last updated by:
+                                    {{ complaint.handled_by.full_name }}
+                                </small>
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% empty %}
+
+                <div class="alert alert-info mb-0">
+                    No complaints found.
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+</div>
+
+
+</div>
+{% endblock %}

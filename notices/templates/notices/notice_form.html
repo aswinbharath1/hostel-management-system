@@ -1,0 +1,147 @@
+
+{% extends 'wardens/base.html' %}
+
+{% block title %}
+    {% if form.instance.pk %}Edit Notice{% else %}Create Notice{% endif %} | HostelMate
+{% endblock %}
+
+{% block content %}
+
+<div class="notice-editor-page">
+
+    <div class="notice-editor-header">
+        <div>
+            <p class="notice-editor-eyebrow">HOSTEL MANAGEMENT</p>
+            <h1>
+                {% if form.instance.pk %}Edit Notice{% else %}Create Notice{% endif %}
+            </h1>
+            <p class="notice-editor-subtitle">
+                Share important updates and announcements with residents.
+            </p>
+        </div>
+
+        <a href="{% url 'notices:notice_manage' %}" class="notice-back-link">
+            <i class="fa-solid fa-arrow-left"></i>
+            Back to Notices
+        </a>
+    </div>
+
+    <form method="POST" class="notice-editor-form">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <div class="notice-editor-section">
+            <div class="notice-section-heading">
+                <span class="notice-section-icon">
+                    <i class="fa-solid fa-bullhorn"></i>
+                </span>
+                <div>
+                    <h2>Notice Information</h2>
+                    <p>Add a title and the message you want to share.</p>
+                </div>
+            </div>
+
+            <div class="notice-field">
+                <label for="{{ form.title.id_for_label }}">Notice Title</label>
+                {{ form.title }}
+                {{ form.title.errors }}
+            </div>
+
+            <div class="notice-field">
+                <label for="{{ form.message.id_for_label }}">Notice Message</label>
+                {{ form.message }}
+                {{ form.message.errors }}
+            </div>
+        </div>
+
+        <div class="notice-editor-section">
+            <div class="notice-section-heading">
+                <span class="notice-section-icon">
+                    <i class="fa-solid fa-users"></i>
+                </span>
+                <div>
+                    <h2>Audience & Expiry</h2>
+                    <p>Choose who receives this notice and when it expires.</p>
+                </div>
+            </div>
+
+            <div class="notice-editor-grid">
+
+                <div class="notice-field">
+                    <label for="{{ form.target_category.id_for_label }}">
+                        Target Category
+                    </label>
+                    {{ form.target_category }}
+                    <small>Leave as all categories to notify every resident.</small>
+                    {{ form.target_category.errors }}
+                </div>
+
+                <div class="notice-field">
+                    <label for="{{ form.expires_at.id_for_label }}">
+                        Expiry Date & Time
+                    </label>
+                    {{ form.expires_at }}
+                    <small>Optional. The notice will no longer appear after expiry.</small>
+                    {{ form.expires_at.errors }}
+                </div>
+
+            </div>
+        </div>
+
+        <div class="notice-editor-section">
+            <div class="notice-section-heading">
+                <span class="notice-section-icon">
+                    <i class="fa-solid fa-sliders"></i>
+                </span>
+                <div>
+                    <h2>Publishing Settings</h2>
+                    <p>Control whether residents can see this notice.</p>
+                </div>
+            </div>
+
+            <div class="notice-settings">
+
+                <label class="notice-setting-option">
+                    <span class="notice-setting-check">
+                        {{ form.is_published }}
+                    </span>
+                    <span>
+                        <strong>Publish this notice</strong>
+                        <small>Make the notice available to its selected audience.</small>
+                    </span>
+                </label>
+
+                <label class="notice-setting-option">
+                    <span class="notice-setting-check">
+                        {{ form.is_active }}
+                    </span>
+                    <span>
+                        <strong>Keep this notice active</strong>
+                        <small>Inactive notices are hidden from residents.</small>
+                    </span>
+                </label>
+
+            </div>
+        </div>
+
+        <div class="notice-editor-footer">
+            <a href="{% url 'notices:notice_manage' %}" class="notice-cancel-btn">
+                Cancel
+            </a>
+
+            <button type="submit" class="notice-save-btn">
+                <i class="fa-solid fa-check"></i>
+                {% if form.instance.pk %}Save Changes{% else %}Publish Notice{% endif %}
+            </button>
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

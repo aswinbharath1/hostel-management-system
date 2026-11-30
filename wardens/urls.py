@@ -17,7 +17,8 @@ urlpatterns = [
     path('payments/<int:fee_id>/record/',views.record_payment,name='warden_record_payment'),
     path('resident/payments/<int:fee_id>/checkout/',views.create_payment_order,name='resident_create_payment_order'   ),
     path('resident/payments/verify/',views.verify_razorpay_payment,name='resident_verify_payment'),
-
+    path('check-in/<int:allocation_id>/',views.check_in_resident,name='check_in_resident'),
+    path('allocation-history/',views.allocation_history,name='warden_allocation_history' ),
 
 
 

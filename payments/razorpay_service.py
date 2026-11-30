@@ -1,6 +1,7 @@
 import razorpay
 from django.conf import settings
-
+import uuid
+from django.utils import timezone
 
 def get_razorpay_client():
     return razorpay.Client(
@@ -13,10 +14,15 @@ def get_razorpay_client():
 def create_razorpay_order(amount, fee_id):
     client = get_razorpay_client()
 
+    receipt_id = (
+        f"HMS-{timezone.localdate():%Y%m%d}-"
+        f"{uuid.uuid4().hex[:8].upper()}"
+    )
+
     order_data = {
         'amount': int(amount * 100),
         'currency': 'INR',
-        'receipt': f'fee_{fee_id}',
+        'receipt': receipt_id,
     }
 
     order = client.order.create(data=order_data)

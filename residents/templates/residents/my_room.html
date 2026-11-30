@@ -1,0 +1,243 @@
+
+{% extends 'residents/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="my-room-page">
+
+    <div class="my-room-heading">
+        <div>
+            <span class="my-room-eyebrow">ACCOMMODATION</span>
+            <h1>My Room</h1>
+            <p>View your current room and accommodation details.</p>
+        </div>
+
+        <a href="{% url 'resident_rent_payments' %}"
+           class="my-room-payment-btn">
+            <i class="fa-solid fa-wallet"></i>
+            Rent & Payments
+        </a>
+    </div>
+
+    {% if allocation %}
+
+    <!-- Current Room -->
+    <section class="my-room-card">
+
+        <div class="my-room-card-header">
+            <div>
+                <h2>Room Details</h2>
+                <p>Your current accommodation</p>
+            </div>
+
+            <span class="my-room-status active">
+                Active
+            </span>
+        </div>
+
+        <div class="my-room-building">
+            <i class="fa-solid fa-building"></i>
+            <div>
+                <span>Building / Block</span>
+                <h3>{{ room_info.building }}</h3>
+            </div>
+        </div>
+
+        <div class="my-room-details-grid">
+
+            <div class="my-room-detail">
+                <span>Room Number</span>
+                <strong>{{ allocation.bed.room.room_number }}</strong>
+            </div>
+
+            <div class="my-room-detail">
+                <span>Bed Number</span>
+                <strong>{{ allocation.bed.bed_number }}</strong>
+            </div>
+
+            <div class="my-room-detail">
+                <span>Room Type</span>
+                <strong>{{ room_info.room_type }}</strong>
+            </div>
+
+            <div class="my-room-detail">
+                <span>Floor</span>
+                <strong>{{ room_info.floor }}</strong>
+            </div>
+
+            <div class="my-room-detail">
+                <span>Monthly Rent</span>
+                <strong class="my-room-rent">
+                    ₹{{ allocation.bed.monthly_rent|floatformat:2 }}
+                </strong>
+            </div>
+
+            <div class="my-room-detail">
+                <span>Allocation Date</span>
+                <strong>{{ allocation.allocated_on|date:"d M Y" }}</strong>
+            </div>
+
+        </div>
+
+        <div class="my-room-occupancy">
+            <div class="my-room-occupancy-heading">
+                <span>Bed Occupancy</span>
+        
+                <strong>
+                    {{ room_info.occupied_beds }} /
+                    {{ room_info.total_beds }}
+                </strong>
+
+            </div>
+
+            <div class="my-room-progress">
+                <div style="width: {% widthratio room_info.occupied_beds room_info.total_beds 100 %}%"></div>
+            </div>
+
+            <p>
+                {{ room_info.available_beds }} bed(s) available
+            </p>
+        </div>
+
+        <!-- Check-in -->
+        <div class="my-room-checkin">
+            <div>
+                <span>Check-in Status</span>
+
+                {% if allocation.checked_in_at %}
+                    <strong class="checked-in">
+                        <i class="fa-solid fa-circle-check"></i>
+                        Checked In
+                    </strong>
+
+                    <small>
+                        {{ allocation.checked_in_at|date:"d M Y, h:i A" }}
+                    </small>
+                {% else %}
+                    <strong class="not-checked-in">
+                        Not Checked In
+                    </strong>
+                {% endif %}
+            </div>
+        </div>
+
+    </section>
+
+    <!-- Room Facilities -->
+    <section class="my-room-card">
+        <div class="my-room-card-header">
+            <div>
+                <h2>Room Facilities</h2>
+                <p>Facilities available in your room</p>
+            </div>
+        </div>
+
+        {% if room_info.facilities %}
+            <div class="my-room-facilities">
+                {% for facility in room_info.facilities %}
+                    <span class="my-room-facility">
+                        <i class="fa-solid fa-check"></i>
+                        {{ facility.name }}
+                    </span>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="my-room-empty-text">
+                No facilities have been listed for this room.
+            </p>
+        {% endif %}
+    </section>
+
+    {% else %}
+
+    <section class="my-room-card my-room-no-allocation">
+        <div class="my-room-empty-icon">
+            <i class="fa-solid fa-bed"></i>
+        </div>
+
+        <h2>No Room Allocated</h2>
+        <p>
+            You do not currently have an active room allocation.
+            Submit an accommodation request to get started.
+        </p>
+
+        <a href="{% url 'resident_accommodation_request' %}"
+           class="my-room-payment-btn">
+            Request Accommodation
+        </a>
+    </section>
+
+    {% endif %}
+
+    <!-- Allocation History -->
+    <section class="my-room-card my-room-history">
+
+        <div class="my-room-card-header">
+            <div>
+                <h2>Allocation History</h2>
+                <p>Your previous room allocations</p>
+            </div>
+        </div>
+
+        {% if allocation_history %}
+        <div class="my-room-table-wrapper">
+            <table class="my-room-table">
+                <thead>
+                    <tr>
+                        <th>Building</th>
+                        <th>Room</th>
+                        <th>Bed</th>
+                        <th>Allocated On</th>
+                        <th>Vacated On</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for old_allocation in allocation_history %}
+                    <tr>
+                        <td>
+                            {{ old_allocation.bed.room.floor.building.name }}
+                        </td>
+
+                        <td>
+                            {{ old_allocation.bed.room.room_number }}
+                        </td>
+
+                        <td>
+                            {{ old_allocation.bed.bed_number }}
+                        </td>
+
+                        <td>
+                            {{ old_allocation.allocated_on|date:"d M Y" }}
+                        </td>
+
+                        <td>
+                            {% if old_allocation.vacated_on %}
+                                {{ old_allocation.vacated_on|date:"d M Y" }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <span class="my-room-status completed">
+                                Completed
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% else %}
+            <p class="my-room-empty-text">
+                You have no previous room allocations.
+            </p>
+        {% endif %}
+
+    </section>
+
+</div>
+{% endblock %}

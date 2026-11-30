@@ -1,0 +1,442 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Receipt - HostelMate</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 15px;
+            background: #f6f5f7;
+            font-family: Arial, sans-serif;
+            color: #333;
+        }
+        .receipt-logo {
+                width: 110px;
+                height: 100px;
+                object-fit: contain;
+                display: block;
+            }
+
+        .receipt-page {
+            max-width: 750px;
+            margin: 0 auto;
+        }
+
+        .receipt-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 20px;
+        }
+
+        .receipt-print-btn {
+            background: #413e69;
+            color: #fff;
+            border: none;
+            padding: 11px 22px;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .receipt-card {
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 40px;
+        }
+
+        .receipt-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 20px;
+            padding-bottom: 25px;
+            border-bottom: 2px solid #413e69;
+        }
+
+        .receipt-brand {
+            color: #413e69;
+            font-size: 28px;
+            font-weight: bold;
+            margin: 0 0 8px;
+        }
+
+        .receipt-subtitle {
+            color: #777;
+            font-size: 13px;
+            margin: 0;
+        }
+
+        .receipt-title {
+            text-align: right;
+        }
+
+        .receipt-title h2 {
+            margin: 0 0 8px;
+            font-size: 22px;
+            color: #333;
+        }
+
+        .receipt-number {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .receipt-status {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 7px 14px;
+            border: 2px solid #2e7d32;
+            color: #2e7d32;
+            font-weight: bold;
+            font-size: 13px;
+            letter-spacing: 1px;
+            transform: rotate(-3deg);
+        }
+
+        .receipt-section {
+            margin-top: 28px;
+        }
+
+        .receipt-section h3 {
+            font-size: 14px;
+            color: #413e69;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin: 0 0 15px;
+        }
+
+        .receipt-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px 30px;
+        }
+
+        .receipt-detail-label {
+            color: #888;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .receipt-detail-value {
+            font-size: 14px;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .receipt-amount-box {
+            margin-top: 28px;
+            padding: 20px;
+            background: #f8f8fa;
+            border: 1px solid #e5e5e9;
+            border-radius: 6px;
+        }
+
+        .receipt-amount-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+
+        .receipt-amount-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .receipt-total {
+            border-top: 1px solid #ddd;
+            padding-top: 14px;
+            margin-top: 14px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .receipt-balance {
+            color: #b45309;
+            font-weight: bold;
+        }
+
+        .receipt-footer {
+            margin-top: 35px;
+            padding-top: 20px;
+            border-top: 1px dashed #ccc;
+            text-align: center;
+            color: #777;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .receipt-page-actions {
+    max-width: 750px;
+    margin: 0 auto 15px;
+}
+
+.receipt-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    background: #505081;
+    color: #fff;
+    border: 1px solid #505081;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.receipt-back-btn:hover {
+    background: #272757;
+    color: #fff;
+}
+
+.receipt-print-btn,
+.print-button {
+    display: block;
+    margin: 20px auto;
+    padding: 10px 22px;
+    background: #505081;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.receipt-print-btn:hover,
+.print-button:hover {
+    background: #272757;
+}
+        @media (max-width: 600px) {
+            .receipt-card {
+                padding: 22px;
+            }
+
+            .receipt-header {
+                flex-direction: column;
+            }
+
+            .receipt-title {
+                text-align: left;
+            }
+
+            .receipt-details {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media print {
+            body {
+                background: #fff;
+                padding: 0;
+            }
+
+            .receipt-actions {
+                display: none !important;
+            }
+
+            .receipt-page {
+                max-width: 100%;
+            }
+
+            .receipt-card {
+                border: none;
+                border-radius: 0;
+                padding: 20px;
+            }
+
+            .receipt-status {
+                transform: none;
+            }
+
+            * {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+             .receipt {
+        border: none;
+        border-radius: 0;
+        padding: 20px;
+    }
+
+    .receipt-page-actions,
+    .receipt-actions,
+    .print-button {
+        display: none !important;
+    }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="receipt-page-actions">
+        <a href="{% url 'resident_rent_payments' %}"
+        class="receipt-back-btn">
+            <i class="fa-solid fa-arrow-left"></i>
+            Back to Payments
+        </a>
+    </div>
+
+<div class="receipt-page">
+
+    <div class="receipt-actions">
+        <button
+            type="button"
+            class="receipt-print-btn"
+            onclick="window.print()"
+        >
+            Print / Save as PDF
+        </button>
+    </div>
+   
+
+    <div class="receipt-card">
+
+        <div class="receipt-header">
+            <div>
+                <img
+    src="{% static 'accounts/images/hostel_mate.png' %}"
+    alt="HostelMate Logo"
+    class="receipt-logo"
+>
+                <p class="receipt-subtitle">
+                    Hostel Management System
+                </p>
+                <p class="receipt-subtitle">
+                    Payment Receipt
+                </p>
+            </div>
+
+            <div class="receipt-title">
+                <h2>RECEIPT</h2>
+                <div class="receipt-number">
+                    Receipt No: {{ receipt_number }}
+                </div>
+
+                {% if balance_after <= 0 %}
+                    <div class="receipt-status">PAID</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="receipt-section">
+            <h3>Resident Details</h3>
+
+            <div class="receipt-details">
+                <div>
+                    <div class="receipt-detail-label">Resident Name</div>
+                    <div class="receipt-detail-value">
+                        {{ payment.fee.allocation.resident.get_full_name|default:payment.fee.allocation.resident.username }}
+                    </div>
+                </div>
+
+                <div>
+                    <div class="receipt-detail-label">Room</div>
+                    <div class="receipt-detail-value">
+                        {{ payment.fee.allocation.bed.room.room_number }}
+                    </div>
+                </div>
+
+                <div>
+                    <div class="receipt-detail-label">Bed</div>
+                    <div class="receipt-detail-value">
+                        {{ payment.fee.allocation.bed.bed_number }}
+                    </div>
+                </div>
+
+                <div>
+                    <div class="receipt-detail-label">Payment Date</div>
+                    <div class="receipt-detail-value">
+                        {{ payment.paid_at|date:"d M Y, h:i A" }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="receipt-section">
+            <h3>Payment Details</h3>
+
+            <div class="receipt-details">
+                <div>
+                    <div class="receipt-detail-label">Billing Period</div>
+                    <div class="receipt-detail-value">
+                        {{ payment.fee.period_start|date:"d M Y" }}
+                        -
+                        {{ payment.fee.period_end|date:"d M Y" }}
+                    </div>
+                </div>
+
+                <div>
+                    <div class="receipt-detail-label">Payment Method</div>
+                    <div class="receipt-detail-value">
+                        {{ payment.get_payment_method_display }}
+                    </div>
+                </div>
+
+                <div>
+                    <div class="receipt-detail-label">Transaction Reference</div>
+                    <div class="receipt-detail-value">
+                        {{ payment.transaction_ref|default:"—" }}
+                    </div>
+                </div>
+
+                <div>
+                    <div class="receipt-detail-label">Received By</div>
+                    <div class="receipt-detail-value">
+                        {% if payment.received_by %}
+                            {{ payment.received_by.get_full_name|default:payment.received_by.username }}
+                        {% else %}
+                            Online Payment
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="receipt-amount-box">
+            <div class="receipt-amount-row">
+                <span>Bill Amount</span>
+                <span>₹{{ payment.fee.amount|floatformat:2 }}</span>
+            </div>
+
+            <div class="receipt-amount-row">
+                <span>Amount Received</span>
+                <span>₹{{ payment.amount|floatformat:2 }}</span>
+            </div>
+
+           {% if balance_after > 0 %}
+    <div class="receipt-amount-row receipt-total">
+        <span>Balance After Payment</span>
+        <span class="receipt-balance">
+            ₹{{ balance_after|floatformat:2 }}
+        </span>
+    </div>
+
+    <div class="receipt-amount-row">
+        <span>Due Date</span>
+        <span>{{ payment.fee.due_date|date:"d M Y" }}</span>
+    </div>
+{% endif %}
+
+        <div class="receipt-footer">
+            This is a system-generated payment receipt.There is no need of Signature .<br>
+            Thank you for your payment.<br>
+            <strong>HostelMate</strong>
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html>

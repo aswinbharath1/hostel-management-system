@@ -53,6 +53,10 @@ INSTALLED_APPS = [
     'allocations',
     'properties',
     'reservations',
+    'complaints',
+    'notifications',
+    'notices',
+    
 ]
 
 MIDDLEWARE = [

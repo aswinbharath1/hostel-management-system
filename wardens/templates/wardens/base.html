@@ -66,11 +66,20 @@
             </li>
 
             <li>
+                <a href="{% url 'warden_allocation_history' %}"
+                class="{% if request.resolver_match.url_name == 'warden_allocation_history' %}active{% endif %}">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <span>Allocation History</span>
+                </a>
+            </li>
+
+            <li>
                 <a href="{% url 'warden_room_list' %}"
                 class="{% if request.resolver_match.url_name == 'warden_room_list' or request.resolver_match.url_name == 'warden_room_detail' %}active{% endif %}">
                     <i class="fa-solid fa-door-open"></i>
                     <span>Rooms</span>
                 </a>
+            </li>
             <li>
                 <a href="{% url 'warden_payment_list' %}"
                 class="{% if request.resolver_match.url_name == 'warden_payment_list' %}active{% endif %}">
@@ -78,11 +87,26 @@
                     <span>Payments</span>
                 </a>
             </li>
-
             <li>
-                <a href="#">
-                    <i class="fa-solid fa-bell"></i>
-                    <span>Notices</span>
+                <a href="{% url 'manage_complaints' %}"
+                class="{% if request.resolver_match.url_name == 'manage_complaints' %}active{% endif %}">
+                <i class="fa-solid fa-clipboard-list"></i>
+                <span>Complaints</span>
+            </a>
+        </li>
+        
+        <li>
+            <a href="{% url 'notices:notice_manage' %}"
+            class="{% if request.resolver_match.url_name == 'notice_manage' or request.resolver_match.url_name == 'notice_create' or request.resolver_match.url_name == 'notice_edit' %}active{% endif %}">
+            <i class="fa-solid fa-bullhorn"></i>
+            <span>Manage Notices</span>
+        </a>
+    </li>
+    <li>
+        <a href="{% url 'stays:visitor_list' %}"
+                class="{% if request.resolver_match.url_name == 'visitor_list' %}active{% endif %}">
+                    <i class="fa-solid fa-users"></i>
+                    <span>Visitors</span>
                 </a>
             </li>
 

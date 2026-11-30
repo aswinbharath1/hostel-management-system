@@ -32,72 +32,101 @@
         </a>
     </div>
 
-    <div class="table-responsive">
-        <table class="resident-table">
-            <thead>
-                <tr>
-                    <th>#</th>
-                    <th>Resident</th>
-                    <th>Building</th>
-                    <th>Floor</th>
-                    <th>Room</th>
-                    <th>Bed</th>
-                    <th>Allocated On</th>
-                    <th>Status</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
+     <div class="table-responsive">
+    <table class="resident-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Resident</th>
+                <th>Building</th>
+                <th>Floor</th>
+                <th>Room</th>
+                <th>Bed</th>
+                <th>Allocated On</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
 
-            <tbody>
-                {% for allocation in allocations %}
-                <tr>
-                    <td>{{ page_obj.start_index|add:forloop.counter0 }}</td>
+        <tbody>
+            {% for allocation in allocations %}
+            <tr>
+                <td>{{ page_obj.start_index|add:forloop.counter0 }}</td>
 
-                    <td>
-                        <div class="resident-info">
-                            <div class="resident-avatar">
-                                {{ allocation.resident.full_name|slice:":1"|upper }}
-                            </div>
-                            <div>
-                                <strong>{{ allocation.resident.full_name }}</strong>
-                                <small>{{ allocation.resident.phone_number }}</small>
-                            </div>
+                <td>
+                    <div class="resident-info">
+                        <div class="resident-avatar">
+                            {{ allocation.resident.full_name|slice:":1"|upper }}
                         </div>
-                    </td>
+                        <div>
+                            <strong>{{ allocation.resident.full_name }}</strong>
+                            <small>{{ allocation.resident.phone_number }}</small>
+                        </div>
+                    </div>
+                </td>
 
-                    <td>{{ allocation.bed.room.floor.building.name }}</td>
-                    <td>{{ allocation.bed.room.floor.floor_number }}</td>
-                    <td>{{ allocation.bed.room.room_number }}</td>
-                    <td>{{ allocation.bed.bed_number }}</td>
-                    <td>{{ allocation.allocated_on|date:"d M Y" }}</td>
+                <td>{{ allocation.bed.room.floor.building.name }}</td>
+                <td>{{ allocation.bed.room.floor.floor_number }}</td>
+                <td>{{ allocation.bed.room.room_number }}</td>
+                <td>{{ allocation.bed.bed_number }}</td>
+                <td>{{ allocation.allocated_on|date:"d M Y" }}</td>
 
-                    <td>
-                        <span class="category-badge">Occupied</span>
-                    </td>
-                    <td>
+                <!-- Allocation Status -->
+                <td>
+                    {% if allocation.checked_in_at %}
+                        <span class="allocation-status checked-in">
+                            Checked In
+                        </span>
+                    {% else %}
+                        <span class="allocation-status awaiting">
+                            Awaiting Check-in
+                        </span>
+                    {% endif %}
+                </td>
+
+                <!-- Actions -->
+                <td>
+                    <div class="allocation-actions">
+
+                        {% if not allocation.checked_in_at %}
+                            <form method="POST"
+                                  action="{% url 'check_in_resident' allocation.id %}">
+                                {% csrf_token %}
+
+                                <button type="submit"
+                                        class="action-btn check-in-btn">
+                                    <i class="fa-solid fa-right-to-bracket"></i>
+                                    Check In
+                                </button>
+                            </form>
+                        {% endif %}
+
                         <form method="POST"
-                            action="{% url 'warden_vacate_bed' allocation.id %}"
-                            onsubmit="return confirm('Are you sure you want to vacate this bed?');">
+                              action="{% url 'warden_vacate_bed' allocation.id %}"
+                              onsubmit="return confirm('Are you sure you want to vacate this bed?');">
                             {% csrf_token %}
 
-                            <button type="submit" class="btn btn-sm btn-danger">
+                            <button type="submit"
+                                    class="action-btn vacate-btn">
                                 <i class="fa-solid fa-right-from-bracket"></i>
                                 Vacate
                             </button>
                         </form>
-                    </td>
-                </tr>
 
-                {% empty %}
-                <tr>
-                    <td colspan="8" class="text-center py-4">
-                        No active room allocations found.
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
+                    </div>
+                </td>
+            </tr>
+
+            {% empty %}
+            <tr>
+                <td colspan="9" class="text-center py-4">
+                    No active room allocations found.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
 
     <div class="resident-table-footer">
         <div>

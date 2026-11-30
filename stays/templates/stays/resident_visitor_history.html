@@ -1,0 +1,120 @@
+
+{% extends 'residents/base.html' %}
+
+{% block content %}
+<div class="page-content resident-visitor-page">
+
+    <div class="resident-visitor-header">
+        <div>
+            <span class="resident-visitor-eyebrow">MY ACCOMMODATION</span>
+            <h1>Visitor History</h1>
+            <p>View the visitors registered for your accommodation.</p>
+        </div>
+        <div class="resident-visitor-header-icon">
+            <i class="fas fa-users"></i>
+        </div>
+    </div>
+
+    <div class="resident-visitor-panel">
+
+        <div class="resident-visitor-panel-heading">
+            <div>
+                <h3>My Visitors</h3>
+                <p>Your visitor check-in and check-out records.</p>
+            </div>
+
+            <span class="resident-visitor-count">
+                {{ visitors|length }} visit{{ visitors|length|pluralize }}
+            </span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table resident-visitor-table align-middle">
+                <thead>
+                    <tr>
+                        <th>Visitor</th>
+                        <th>Relationship</th>
+                        <th>Phone</th>
+                        <th>Purpose</th>
+                        <th>Check In</th>
+                        <th>Check Out</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for visitor in visitors %}
+                    <tr>
+                        <td>
+                            <div class="resident-visitor-name">
+                                <span class="resident-visitor-avatar">
+                                    {{ visitor.visitor_name|first|upper }}
+                                </span>
+                                <span>{{ visitor.visitor_name }}</span>
+                            </div>
+                        </td>
+
+                        <td>{{ visitor.relationship }}</td>
+                        <td>{{ visitor.phone_number }}</td>
+                        <td>
+                            {% if visitor.purpose %}
+                                {{ visitor.purpose }}
+                            {% else %}
+                                <span class="resident-visitor-muted">—</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <span class="resident-visitor-date">
+                                {{ visitor.check_in_at|date:"d M Y" }}
+                            </span>
+                            <small class="resident-visitor-time">
+                                {{ visitor.check_in_at|date:"h:i A" }}
+                            </small>
+                        </td>
+
+                        <td>
+                            {% if visitor.check_out_at %}
+                                <span class="resident-visitor-date">
+                                    {{ visitor.check_out_at|date:"d M Y" }}
+                                </span>
+                                <small class="resident-visitor-time">
+                                    {{ visitor.check_out_at|date:"h:i A" }}
+                                </small>
+                            {% else %}
+                                <span class="resident-visitor-muted">Not checked out</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if visitor.is_checked_in %}
+                                <span class="resident-visitor-status resident-visitor-status-active">
+                                    <span class="resident-visitor-status-dot"></span>
+                                    Visiting
+                                </span>
+                            {% else %}
+                                <span class="resident-visitor-status resident-visitor-status-completed">
+                                    Completed
+                                </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="7">
+                            <div class="resident-visitor-empty">
+                                <i class="fas fa-clipboard-list"></i>
+                                <h4>No visitor history</h4>
+                                <p>Visitors registered for you will appear here.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

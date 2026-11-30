@@ -1,4 +1,4 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import get_object_or_404, render, redirect
 from django.contrib.auth.decorators import login_required
 from accounts.models import ResidentCategory
 from django.contrib.auth import get_user_model
@@ -7,13 +7,21 @@ from django.utils.dateparse import parse_date
 from django.utils import timezone
 from django.core.exceptions import ValidationError
 from decimal import Decimal
-
+from payments.models import Fee, RentAdvance
 from allocations.models import Allocation
-from payments.models import Fee
 from properties.models import Room
 from reservations.models import AccommodationRequest
-
+from payments.models import Payment, RentAdvance    
 User = get_user_model()
+from complaints.models import Complaint
+from django.urls import reverse
+from notices.models import Notice
+from django.db.models import Q
+
+
+
+
+
 
 
 
@@ -58,10 +66,142 @@ def resident_dashboard(request):
         Decimal('0.00')
     )
 
+    # Count pending complaints
+    pending_complaints = Complaint.objects.filter(
+        resident=request.user,
+        status__in=['SENT', 'REVIEWING', 'IN_PROGRESS']
+    ).count()
+
+    # Get the latest notices visible to this resident
+    now = timezone.now()
+
+    latest_notices = Notice.objects.filter(
+        is_published=True,
+        is_active=True
+    ).filter(
+        Q(expires_at__isnull=True) | Q(expires_at__gt=now)
+    )
+
+    if request.user.category:
+        latest_notices = latest_notices.filter(
+            Q(target_category__isnull=True)
+            | Q(target_category=request.user.category)
+        )
+    else:
+        latest_notices = latest_notices.filter(
+            target_category__isnull=True
+        )
+
+    latest_notices = latest_notices.order_by(
+        '-created_at'
+    )[:3]
+
+
+    # Get resident category
+    category = request.user.category
+
+    if category:
+        category_name = category.name
+        category_key = (
+            category.slug + ' ' + category.name
+        ).lower()
+    else:
+        category_name = 'General Resident'
+        category_key = ''
+
+    # Default dashboard content
+    category_heading = 'Your Hostel Stay'
+    category_description = (
+        'Manage your accommodation, payments and hostel services.'
+    )
+
+    # Category-specific dashboard content
+    if 'student' in category_key:
+        category_heading = 'Student Accommodation'
+        category_description = (
+            'Keep track of your room, hostel fees and student accommodation.'
+        )
+
+    elif 'job' in category_key or 'seeker' in category_key:
+        category_heading = 'Job Seeker Accommodation'
+        category_description = (
+            'Manage your stay while preparing for interviews and job opportunities.'
+        )
+
+    elif 'working' in category_key or 'professional' in category_key:
+        category_heading = 'Professional Accommodation'
+        category_description = (
+            'Manage your accommodation and rent during your professional stay.'
+        )
+
+    elif 'exam' in category_key or 'aspirant' in category_key:
+        category_heading = 'Exam Preparation Stay'
+        category_description = (
+            'Keep your accommodation organised during your exam preparation.'
+        )
+
+    elif 'intern' in category_key or 'trainee' in category_key:
+        category_heading = 'Internship & Training Stay'
+        category_description = (
+            'Manage your room and payments during your training period.'
+        )
+
+    elif 'business' in category_key:
+        category_heading = 'Business Stay'
+        category_description = (
+            'Access your accommodation and payment details during your stay.'
+        )
+
+    elif 'medical' in category_key:
+        category_heading = 'Medical Stay'
+        category_description = (
+            'Manage your accommodation and stay details during your visit.'
+        )
+
+    elif 'temporary' in category_key:
+        category_heading = 'Temporary Accommodation'
+        category_description = (
+            'Check your room allocation and manage your temporary stay.'
+        )
+
+    # Quick actions use existing pages only
+    quick_actions = [
+        {
+            'label': 'Accommodation',
+            'description': 'View or request accommodation',
+            'url': reverse('resident_accommodation_request'),
+            'icon': 'fa-bed',
+        },
+        {
+            'label': 'Rent & Payments',
+            'description': 'Check rent and payment history',
+            'url': reverse('resident_rent_payments'),
+            'icon': 'fa-wallet',
+        },
+        {
+            'label': 'Complaints',
+            'description': 'Submit or track complaints',
+            'url': reverse('resident_complaints'),
+            'icon': 'fa-comments',
+        },
+        {
+            'label': 'My Profile',
+            'description': 'View your personal details',
+            'url': reverse('resident_profile'),
+            'icon': 'fa-user',
+        },
+    ]
+
     context = {
         'active_allocation': active_allocation,
         'pending_rent': pending_rent,
         'stay_status': stay_status,
+        'pending_complaints': pending_complaints,
+        'latest_notices': latest_notices,
+        'category_name': category_name,
+        'category_heading': category_heading,
+        'category_description': category_description,
+        'quick_actions': quick_actions,
     }
 
     return render(
@@ -210,13 +350,100 @@ def resident_rent_payments(request):
     ).prefetch_related(
         'payments'
     ).order_by('-period_start')
+    rent_advances = RentAdvance.objects.filter(
+                allocation__resident=request.user
+            ).select_related(
+                'allocation',
+                'allocation__bed',
+                'allocation__bed__room'
+            ).order_by('-paid_on')
 
+
+
+    
     context = {
         'fees': fees,
+        'today': timezone.localdate(),
+        'rent_advances': rent_advances,
+
     }
 
     return render(
         request,
         'residents/rent_payments.html',
+        context
+    )
+
+
+
+
+@login_required
+def resident_my_room(request):
+    if request.user.role != User.Role.RESIDENT:
+        return redirect('auth')
+
+    if not request.user.profile_completed:
+        return redirect('complete_profile')
+
+    # Current active room allocation
+    allocation = Allocation.objects.filter(
+        resident=request.user,
+        is_active=True
+    ).select_related(
+        'bed',
+        'bed__room',
+        'bed__room__floor',
+        'bed__room__floor__building'
+    ).prefetch_related(
+        'bed__room__facilities',
+        'bed__room__beds'
+    ).first()
+
+    allocation_history = Allocation.objects.filter(
+        resident=request.user,
+        is_active=False
+    ).select_related(
+        'bed',
+        'bed__room',
+        'bed__room__floor',
+        'bed__room__floor__building'
+    ).order_by('-allocated_on')
+
+    room_info = None
+
+    if allocation:
+        room = allocation.bed.room
+
+        occupied_beds = room.beds.filter(
+            allocations__is_active=True
+        ).distinct().count()
+
+        total_beds = room.beds.count()
+
+        available_beds = max(
+            total_beds - occupied_beds,
+            0
+        )
+
+        room_info = {
+            'building': room.floor.building.name,
+            'floor': room.floor.floor_number,
+            'room_type': room.get_room_type_display(),
+            'capacity': room.capacity,
+            'total_beds': total_beds,
+            'occupied_beds': occupied_beds,
+            'available_beds': available_beds,
+            'facilities': room.facilities.all(),
+        }
+
+    context = {
+        'allocation': allocation,
+        'room_info': room_info,
+        'allocation_history': allocation_history,
+    }
+
+    return render(
+        request,
+        'residents/my_room.html',
         context
     )

@@ -1,0 +1,187 @@
+
+{% extends 'residents/base.html' %}
+
+{% block title %}My Complaints{% endblock %}
+
+{% block content %}
+
+<div class="resident-complaints-page">
+
+    <!-- Page heading -->
+    <div class="complaints-heading">
+        <div>
+            <h2>My Complaints</h2>
+            <p>Submit a facility issue and keep track of its progress.</p>
+        </div>
+
+        <div class="complaints-total">
+            <span>{{ complaints|length }}</span>
+            <small>Total Complaints</small>
+        </div>
+    </div>
+
+    <!-- Django messages -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Submit complaint -->
+    <div class="complaint-form-card">
+        <div class="complaint-section-heading">
+            <div class="complaint-heading-icon">
+                <i class="fa-solid fa-pen-to-square"></i>
+            </div>
+            <div>
+                <h5>Submit a Complaint</h5>
+                <p>Let us know if something needs attention.</p>
+            </div>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label for="facility" class="form-label">Facility</label>
+                <select name="facility" id="facility" class="form-select" required>
+                    <option value="">Choose a facility</option>
+                    {% for value, label in facilities %}
+                        <option value="{{ value }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label for="title" class="form-label">Complaint Title</label>
+                <input
+                    type="text"
+                    name="title"
+                    id="title"
+                    class="form-control"
+                    placeholder="e.g. Water tap not working"
+                    maxlength="150"
+                    required
+                >
+            </div>
+
+            <div class="mb-3">
+                <label for="description" class="form-label">Description</label>
+                <textarea
+                    name="description"
+                    id="description"
+                    class="form-control"
+                    rows="4"
+                    placeholder="Please describe the issue in detail..."
+                    required
+                ></textarea>
+            </div>
+
+            <button type="submit" class="btn complaint-submit-btn">
+                <i class="fa-solid fa-paper-plane me-2"></i>
+                Submit Complaint
+            </button>
+        </form>
+    </div>
+
+    <!-- Complaint history -->
+    <div class="complaint-history-section">
+
+        <div class="complaint-history-heading">
+            <div>
+                <h5>Complaint History</h5>
+                <p>View the status and updates of your complaints.</p>
+            </div>
+        </div>
+
+        {% for complaint in complaints %}
+
+            <div class="resident-complaint-card">
+
+                <div class="resident-complaint-top">
+                    <div>
+                        <h6>{{ complaint.title }}</h6>
+
+                        <div class="resident-complaint-meta">
+                            <span>
+                                <i class="fa-solid fa-layer-group"></i>
+                                {{ complaint.get_facility_display }}
+                            </span>
+
+                            <span>
+                                <i class="fa-regular fa-clock"></i>
+                                {{ complaint.created_at|date:"d M Y, h:i A" }}
+                            </span>
+                        </div>
+                    </div>
+
+                    {% if complaint.status == 'RESOLVED' %}
+                        <span class="complaint-status status-resolved">
+                            <i class="fa-solid fa-circle-check"></i>
+                            Resolved
+                        </span>
+                    {% elif complaint.status == 'IN_PROGRESS' %}
+                        <span class="complaint-status status-progress">
+                            <i class="fa-solid fa-spinner"></i>
+                            In Progress
+                        </span>
+                    {% elif complaint.status == 'REVIEWING' %}
+                        <span class="complaint-status status-reviewing">
+                            <i class="fa-solid fa-eye"></i>
+                            Reviewing
+                        </span>
+                    {% elif complaint.status == 'REJECTED' %}
+                        <span class="complaint-status status-rejected">
+                            <i class="fa-solid fa-circle-xmark"></i>
+                            Rejected
+                        </span>
+                    {% else %}
+                        <span class="complaint-status status-sent">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            Sent
+                        </span>
+                    {% endif %}
+                </div>
+
+                <div class="resident-complaint-description">
+                    {{ complaint.description }}
+                </div>
+
+                {% if complaint.response %}
+                    <div class="complaint-response-box">
+                        <div class="complaint-response-title">
+                            <i class="fa-solid fa-comment-dots"></i>
+                            Warden / Admin Response
+                        </div>
+
+                        <p>{{ complaint.response }}</p>
+                    </div>
+                {% else %}
+                    <div class="complaint-awaiting-response">
+                        <i class="fa-regular fa-hourglass-half"></i>
+                        Awaiting response from the hostel management
+                    </div>
+                {% endif %}
+
+            </div>
+
+        {% empty %}
+
+            <div class="complaint-empty-state">
+                <i class="fa-regular fa-clipboard"></i>
+                <h6>No complaints yet</h6>
+                <p>Your submitted complaints will appear here.</p>
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+
+{% endblock %}

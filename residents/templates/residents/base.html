@@ -6,155 +6,305 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>{% block title %}HostelMate{% endblock %}</title>
+    <title>{% block title %}HostelMate | Resident Portal{% endblock %}</title>
 
     <!-- Bootstrap -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
 
     <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
-    <!-- Custom CSS -->
-    <link rel="stylesheet" href="{% static 'residents/css/dashboard.css' %}">
+    <!-- Resident Dashboard CSS -->
+    <link rel="stylesheet"
+          href="{% static 'residents/css/dashboard.css' %}">
 </head>
 
 <body>
 
-<div class="dashboard-wrapper">
+<div class="dashboard-wrapper resident-portal">
 
     <!-- Sidebar -->
-    <aside class="sidebar" id="sidebar">
+    <aside class="sidebar resident-sidebar" id="sidebar">
 
-        
-        <div class="sidebar-brand">
-            <img src="{% static 'accounts/images/hostel_mate.png' %}"
-            alt="HostelMate Logo"
-            class="sidebar-logo">
+        <!-- Brand -->
+        <div class="sidebar-brand resident-sidebar-brand">
 
-            <span>HostelMate</span>
+            <div class="resident-brand-logo">
+                <img src="{% static 'accounts/images/hostel_mate.png' %}"
+                     alt="HostelMate Logo"
+                     class="sidebar-logo">
+            </div>
+
+            <div class="resident-brand-text">
+                <span class="resident-brand-name">HostelMate</span>
+            </div>
+
         </div>
-        <ul class="sidebar-menu">
 
+
+        <!-- Navigation -->
+        <div class="resident-sidebar-label">
+            MENU
+        </div>
+
+        <ul class="sidebar-menu resident-sidebar-menu">
+
+            <!-- Dashboard -->
             <li>
                 <a href="{% url 'resident_dashboard' %}"
-                    class="{% if request.resolver_match.url_name == 'resident_dashboard' %}active
-                            {% endif %}">
+                   class="{% if request.resolver_match.url_name == 'resident_dashboard' %}active{% endif %}">
+
                     <i class="fa-solid fa-chart-pie"></i>
-                    
                     <span>Dashboard</span>
+
                 </a>
             </li>
 
+
+            <!-- Profile -->
             <li>
                 <a href="{% url 'resident_profile' %}"
-                 class="{% if request.resolver_match.url_name == 'resident_profile' %}active{% endif %}">
-                 <i class="fa-solid fa-user"></i>
-                <span>My Profile</span>
-                </a>
-            </li>
-            <li>
-                <a href="{% url 'resident_accommodation_request' %}"
-                class="{% if request.resolver_match.url_name == 'resident_accommodation_request' %}active{% endif %}">
-                    <i class="fa-solid fa-house-circle-check"></i>
-                    <span>Accommodation Request</span>
+                   class="{% if request.resolver_match.url_name == 'resident_profile' %}active{% endif %}">
+
+                    <i class="fa-solid fa-user"></i>
+                    <span>My Profile</span>
+
                 </a>
             </li>
 
+
+            <!-- Accommodation -->
             <li>
-                <a href="#">
+                <a href="{% url 'resident_accommodation_request' %}"
+                   class="{% if request.resolver_match.url_name == 'resident_accommodation_request' %}active{% endif %}">
+                   
+                   <i class="fa-solid fa-house-circle-check"></i>
+                   <span>Accommodation Request</span>
+                   
+                </a>
+            </li>
+            
+            
+            <!-- My Room - Add URL when available -->
+            <li>
+                <a href="{% url 'resident_my_room' %}"
+                    class="{% if request.resolver_match.url_name == 'resident_my_room' %}active{% endif %}">
+
                     <i class="fa-solid fa-bed"></i>
                     <span>My Room</span>
                 </a>
             </li>
 
-           <li>
+
+            <!-- Payments -->
+            <li>
                 <a href="{% url 'resident_rent_payments' %}"
-                class="{% if request.resolver_match.url_name == 'resident_rent_payments' %}active{% endif %}">
+                   class="{% if request.resolver_match.url_name == 'resident_rent_payments' %}active{% endif %}">
+
                     <i class="fa-solid fa-wallet"></i>
                     <span>Rent & Payments</span>
+
                 </a>
             </li>
 
+
+            <!-- Complaints -->
             <li>
-                <a href="#">
-                    <i class="fa-solid fa-comments"></i>
-                    <span>Complaints</span>
+                <a href="{% url 'resident_complaints' %}"
+                   class="{% if request.resolver_match.url_name == 'resident_complaints' %}active{% endif %}">
+
+                    <i class="fa-solid fa-clipboard-list"></i>
+                    <span>My Complaints</span>
+
                 </a>
             </li>
 
+
+            <!-- Notices - Add URL when available -->
             <li>
-                <a href="#">
-                    <i class="fa-solid fa-bell"></i>
-                    <span>Notices</span>
+            <a href="{% url 'notices:notices_list' %}"
+                class="{% if request.resolver_match.namespace == 'notices' %}active{% endif %}">
+                <i class="fa-solid fa-bell"></i>
+                <span>Notices</span>
+            </a>
+        </li>
+        
+        
+        <!-- Stay Details - Add URL when available -->
+        <li>
+                <a href="#"
+                   class="resident-nav-disabled"
+                   aria-disabled="true"
+                   title="Stay Details page coming soon">
+
+                   <i class="fa-solid fa-calendar-days"></i>
+                   <span>Stay Details</span>
+                   
+
                 </a>
             </li>
 
-            <li>
-                <a href="#">
-                    <i class="fa-solid fa-calendar-days"></i>
-                    <span>Stay Details</span>
-                </a>
-            </li>
 
-            <li>
-                <a href="#">
-                    <i class="fa-solid fa-users"></i>
-                    <span>Visitors</span>
-                </a>
-            </li>
+            <!-- Visitors - Add URL when available -->
+            <!-- Visitors -->
+                <li>
+                    <a href="{% url 'stays:resident_visitor_history' %}"
+                    class="{% if request.resolver_match.url_name == 'resident_visitor_history' %}active{% endif %}">
+                        <i class="fas fa-users"></i>
+                        <span>Visitors</span>
+                    </a>
+                </li>
 
         </ul>
 
-        <div class="sidebar-bottom">
+
+        <!-- Sidebar Bottom -->
+        <div class="sidebar-bottom resident-sidebar-bottom">
+
+            <div class="resident-sidebar-help">
+                <div class="resident-help-icon">
+                    <i class="fa-solid fa-circle-question"></i>
+                </div>
+
+                <div>
+                    <strong>Need assistance?</strong>
+                    <span>Contact your hostel warden</span>
+                </div>
+            </div>
+
+
+            <!-- Logout -->
             <form action="{% url 'logout_view' %}" method="POST">
                 {% csrf_token %}
-                <button type="submit" class="logout-btn">
+
+                <button type="submit" class="logout-btn resident-logout-btn">
+
                     <i class="fa-solid fa-right-from-bracket"></i>
                     <span>Logout</span>
+
                 </button>
             </form>
+
         </div>
 
     </aside>
 
 
+
     <!-- Main Content -->
-    <div class="main-content">
+    <div class="main-content resident-main-content">
+
 
         <!-- Top Navbar -->
-        <nav class="top-navbar">
+        <nav class="top-navbar resident-top-navbar">
 
-            <button class="sidebar-toggle" id="sidebarToggle">
-                <i class="fa-solid fa-bars"></i>
-            </button>
+            <div class="resident-navbar-left">
 
-            <div class="navbar-right">
-                <button class="notification-btn">
-                    <i class="fa-solid fa-bell"></i>
+                <button type="button"
+                        class="sidebar-toggle resident-sidebar-toggle"
+                        id="sidebarToggle"
+                        aria-label="Toggle navigation">
+
+                    <i class="fa-solid fa-bars"></i>
+
                 </button>
 
-                <div class="profile-dropdown">
-                    <i class="fa-solid fa-circle-user"></i>
-                    <span>{{ request.user.full_name|default:request.user.username }}</span>
+                <div class="resident-navbar-page-title">
+                    <span>Resident Portal</span>
+                    <small>Manage your hostel stay</small>
                 </div>
+
+            </div>
+
+
+            <div class="navbar-right resident-navbar-right">
+
+                <!-- Notifications -->
+                <a href="{% url 'notification_list' %}"
+                   class="resident-notification-link"
+                   aria-label="Notifications">
+
+                    <i class="fa-regular fa-bell"></i>
+
+                </a>
+
+
+                <!-- User Profile -->
+                <a href="{% url 'resident_profile' %}"
+                   class="profile-dropdown resident-user-profile">
+
+                    <div class="resident-user-avatar">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+
+                    <div class="resident-user-details">
+                        <span>
+                            {{ request.user.full_name|default:request.user.username }}
+                        </span>
+                        <small>Resident</small>
+                    </div>
+
+                    <i class="fa-solid fa-chevron-down resident-profile-chevron"></i>
+
+                </a>
+
             </div>
 
         </nav>
 
+
+
         <!-- Page Content -->
-        <main class="page-content">
+        <main class="page-content resident-page-content">
+
+            <!-- Django Messages -->
+            {% if messages %}
+                <div class="resident-message-container">
+
+                    {% for message in messages %}
+
+                        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show"
+                             role="alert">
+
+                            {{ message }}
+
+                            <button type="button"
+                                    class="btn-close"
+                                    data-bs-dismiss="alert"
+                                    aria-label="Close">
+                            </button>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+            {% endif %}
+
+
+            <!-- Child Page Content -->
             {% block content %}
-
-        
-
-
             {% endblock %}
+
         </main>
 
     </div>
 
 </div>
+
+
+
+<!-- Mobile Sidebar Overlay -->
+<div class="resident-sidebar-overlay" id="sidebarOverlay"></div>
+
+
+
+<!-- Bootstrap JavaScript -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Dashboard JavaScript -->
 <script src="{% static 'residents/js/dashboard.js' %}"></script>
 
 </body>

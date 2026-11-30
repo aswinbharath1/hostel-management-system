@@ -1,0 +1,66 @@
+
+{% extends 'residents/base.html' %}
+
+{% block title %}Notices | HostelMate{% endblock %}
+
+{% block content %}
+
+<div class="resident-dashboard">
+
+    <div class="resident-dashboard-heading">
+        <div>
+            <p class="dashboard-eyebrow">RESIDENT PORTAL</p>
+            <h1>Hostel Notices</h1>
+            <p class="dashboard-subtitle">
+                Important announcements and updates for your stay.
+            </p>
+        </div>
+
+        <div class="dashboard-welcome-icon">
+            <i class="fa-solid fa-bullhorn"></i>
+        </div>
+    </div>
+
+    <div class="resident-dashboard-panel">
+
+        {% if notices %}
+            <div class="notice-list">
+
+                {% for notice in notices %}
+                    <a href="{% url 'notices:notice_detail' notice.id %}"
+                       class="notice-list-item">
+
+                        <div class="notice-list-icon">
+                            <i class="fa-solid fa-bell"></i>
+                        </div>
+
+                        <div class="notice-list-content">
+                            <h5>{{ notice.title }}</h5>
+
+                            <p>
+                                {{ notice.message|truncatechars:140 }}
+                            </p>
+
+                            <small>
+                                {{ notice.created_at|date:"d M Y" }}
+                            </small>
+                        </div>
+
+                        <i class="fa-solid fa-chevron-right notice-list-arrow"></i>
+                    </a>
+                {% endfor %}
+
+            </div>
+        {% else %}
+            <div class="dashboard-notices-empty">
+                <i class="fa-regular fa-bell"></i>
+                <h6>No notices available</h6>
+                <p>New hostel announcements will appear here.</p>
+            </div>
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}
