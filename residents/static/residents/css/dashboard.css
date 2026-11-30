@@ -1551,6 +1551,21 @@ button {
 }
 
 /* Summary cards */
+@media (min-width: 1200px) {
+    .dashboard-summary-row {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 1.5rem !important;
+        margin-bottom: 8px;
+    }
+
+    .dashboard-summary-row > div {
+        width: auto;
+        max-width: none;
+        padding: 0;
+    }
+}
+
 .dashboard-summary-row {
     margin-bottom: 8px;
 }
