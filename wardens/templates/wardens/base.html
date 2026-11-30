@@ -47,7 +47,7 @@
             <li class="sidebar-section-label">PEOPLE & STAYS</li>
             <li>
                 <a href="{% url 'warden_resident_list' %}"
-                class="{% if request.resolver_match.url_name == 'warden_resident_list' %}active{% endif %}">
+                class="{% if request.resolver_match.url_name == 'warden_resident_list' or request.resolver_match.url_name == 'warden_resident_detail' %}active{% endif %}">
                     <i class="fa-solid fa-users"></i>
                     <span>Residents</span>
                 </a>
@@ -55,14 +55,14 @@
 
             <li>
                 <a href="{% url 'warden_accommodation_requests' %}"
-                class="{% if request.resolver_match.url_name == 'warden_accommodation_requests' %}active{% endif %}">
+                class="{% if request.resolver_match.url_name == 'warden_accommodation_requests' or request.resolver_match.url_name == 'warden_accommodation_request_detail' %}active{% endif %}">
                     <i class="fa-solid fa-clipboard-list"></i>
                     <span>Accommodation Requests</span>
                 </a>
             </li>
            <li>
                 <a href="{% url 'warden_allocation_list' %}"
-                class="{% if request.resolver_match.url_name == 'warden_allocation_list' or request.resolver_match.url_name == 'warden_allocate_bed' %}active{% endif %}">
+                class="{% if request.resolver_match.url_name == 'warden_allocation_list' or request.resolver_match.url_name == 'warden_allocate_bed' or request.resolver_match.url_name == 'warden_vacate_bed' %}active{% endif %}">
                     <i class="fa-solid fa-bed"></i>
                     <span>Room Allocation</span>
                 </a>
@@ -95,7 +95,7 @@
             <li class="sidebar-section-label">OPERATIONS</li>
             <li>
                 <a href="{% url 'warden_payment_list' %}"
-                class="{% if request.resolver_match.url_name == 'warden_payment_list' %}active{% endif %}">
+                class="{% if request.resolver_match.url_name == 'warden_payment_list' or request.resolver_match.url_name == 'warden_record_payment' %}active{% endif %}">
                     <i class="fa-solid fa-wallet"></i>
                     <span>Payments</span>
                 </a>
