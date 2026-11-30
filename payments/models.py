@@ -75,6 +75,7 @@ class Payment(models.Model):
         UPI = 'UPI', 'UPI'
         BANK_TRANSFER = 'BANK_TRANSFER', 'Bank Transfer'
         CARD = 'CARD', 'Card'
+        ADVANCE_ADJUSTMENT = 'ADVANCE_ADJUSTMENT', 'Advance Adjustment'
 
     fee = models.ForeignKey(
         Fee,
@@ -115,8 +116,9 @@ class Payment(models.Model):
 class RentAdvance(models.Model):
 
     class SettlementChoice(models.TextChoices):
-        REFUND = 'REFUND', 'Refund'
-        ADJUSTMENT = 'ADJUSTMENT', 'Adjust Against Final Rent'
+        REFUND = 'REFUND', 'Refund Full Advance'
+        DEDUCT_REFUND = 'DEDUCT_REFUND', 'Deduct Rent and Refund Balance'
+        ADJUSTMENT = 'ADJUSTMENT', 'Adjust Against Rent'
 
     allocation = models.OneToOneField(
         Allocation,
