@@ -1,5 +1,9 @@
 name: Django security and regression checks
 
+concurrency:
+  group: django-checks-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches:
