@@ -39,7 +39,7 @@
 
         <div class="container-fluid">
 
-            <a class="navbar-brand" href="{% url 'password_reset' %}">
+            <a class="navbar-brand" href="{% if user.is_authenticated %}{% if user.role == 'ADMIN' %}{% url 'admin:index' %}{% elif user.role == 'WARDEN' %}{% url 'warden_dashboard' %}{% else %}{% url 'resident_dashboard' %}{% endif %}{% else %}{% url 'auth' %}{% endif %}">
 
                 <img src="{% static 'accounts/images/hostel_mate.png' %}"
                      alt="HostelMate"
@@ -298,7 +298,7 @@
                 </div>
 
 
-                <a href="#">
+                <a href="{% url 'password_reset' %}">
                     Forgot your password?
                 </a>
 
