@@ -17,7 +17,7 @@ from complaints.models import Complaint
 from django.urls import reverse
 from notices.models import Notice
 from django.db.models import Q
-from residents.models import VacateRequest
+from residents.models import VacateRequest, Attendance
 
 
 
@@ -537,3 +537,32 @@ def resident_my_room(request):
         'residents/my_room.html',
         context
     )
+
+@login_required
+def resident_attendance(request):
+    if request.user.role != User.Role.RESIDENT:
+        return redirect('auth')
+    if not request.user.profile_completed:
+        return redirect('complete_profile')
+
+    category_key = (
+        f"{request.user.category.slug} {request.user.category.name}".lower()
+        if request.user.category else ''
+    )
+    is_student = 'student' in category_key
+    records = Attendance.objects.filter(resident=request.user).order_by('-attendance_date') if is_student else Attendance.objects.none()
+    present_count = records.filter(status=Attendance.Status.PRESENT).count()
+    absent_count = records.filter(status=Attendance.Status.ABSENT).count()
+    leave_count = records.filter(status=Attendance.Status.LEAVE).count()
+    counted_days = present_count + absent_count
+    attendance_percent = round((present_count / counted_days) * 100, 1) if counted_days else 0
+    context = {
+        'is_student': is_student,
+        'records': records[:100],
+        'present_count': present_count,
+        'absent_count': absent_count,
+        'leave_count': leave_count,
+        'total_sessions': records.count(),
+        'attendance_percent': attendance_percent,
+    }
+    return render(request, 'residents/attendance.html', context)
