@@ -1191,13 +1191,18 @@ def attendance_register(request):
             return redirect(f"{reverse('warden_attendance')}?date={today.isoformat()}")
 
     search_query = (request.POST.get('search') if request.method == 'POST' else request.GET.get('search', '')).strip()
+    category_id = (request.POST.get('category') if request.method == 'POST' else request.GET.get('category', '')).strip()
+    enabled_categories = User._meta.get_field('category').remote_field.model.objects.filter(
+        is_active=True, attendance_enabled=True
+    ).order_by('name')
     students = User.objects.filter(
         role=User.Role.RESIDENT,
-        is_active=True
-    ).filter(
-        Q(category__slug__icontains='student') |
-        Q(category__name__icontains='student')
+        is_active=True,
+        category__attendance_enabled=True
     ).select_related('category').order_by('full_name', 'username')
+
+    if category_id:
+        students = students.filter(category_id=category_id)
 
     if search_query:
         students = students.filter(
@@ -1250,6 +1255,8 @@ def attendance_register(request):
     context = {
         'students': students,
         'search_query': search_query,
+        'category_id': category_id,
+        'enabled_categories': enabled_categories,
         'selected_date': selected_date,
         'today': timezone.localdate(),
         'status_counts': status_counts,
