@@ -98,6 +98,17 @@
             </li>
 
 
+            <!-- Resident Stay Details -->
+            <li>
+                <a href="{% url 'resident_stay_details' %}"
+                   class="{% if request.resolver_match.url_name == 'resident_stay_details' %}active{% endif %}">
+                    <i class="fa-solid fa-file-lines"></i>
+                    <span>Stay Details</span>
+                </a>
+            </li>
+
+
+
             <!-- Attendance enabled for this resident category -->
             {% if request.user.category and request.user.category.attendance_enabled %}
             <li><a href="{% url 'resident_attendance' %}" class="{% if request.resolver_match.url_name == 'resident_attendance' %}active{% endif %}"><i class="fa-solid fa-calendar-check"></i><span>My Attendance</span></a></li>
