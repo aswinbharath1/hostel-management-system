@@ -98,8 +98,8 @@
             </li>
 
 
-            <!-- Attendance (student residents only) -->
-            {% if "student" in request.user.category.slug|default:""|lower or "student" in request.user.category.name|default:""|lower %}
+            <!-- Attendance enabled for this resident category -->
+            {% if request.user.category and request.user.category.attendance_enabled %}
             <li><a href="{% url 'resident_attendance' %}" class="{% if request.resolver_match.url_name == 'resident_attendance' %}active{% endif %}"><i class="fa-solid fa-calendar-check"></i><span>My Attendance</span></a></li>
             {% endif %}
 
