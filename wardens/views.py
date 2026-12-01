@@ -18,7 +18,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 from reservations.models import Reservation
 from payments.models import RentAdvance
-from residents.models import VacateRequest
+from residents.models import VacateRequest, Attendance
 from payments.services import create_first_month_fee
 from payments.models import Fee, Payment
 from django.db.models import Sum
@@ -1166,3 +1166,74 @@ def allocation_history(request):
         context
     )
 
+
+
+@login_required
+def attendance_register(request):
+    User = get_user_model()
+    if request.user.role != User.Role.WARDEN:
+        return redirect('auth')
+
+    selected_date = timezone.localdate()
+    raw_date = request.GET.get('date') or request.POST.get('attendance_date')
+    if raw_date:
+        parsed_date = parse_date(raw_date)
+        if parsed_date:
+            selected_date = parsed_date
+
+    if selected_date > timezone.localdate():
+        selected_date = timezone.localdate()
+        messages.warning(request, 'Attendance cannot be marked for a future date.')
+
+    students = User.objects.filter(
+        role=User.Role.RESIDENT,
+        is_active=True
+    ).filter(
+        Q(category__slug__icontains='student') |
+        Q(category__name__icontains='student')
+    ).select_related('category').order_by('full_name', 'username')
+
+    if request.method == 'POST':
+        valid_statuses = dict(Attendance.Status.choices)
+        saved_count = 0
+        try:
+            with transaction.atomic():
+                for student in students:
+                    status = request.POST.get(f'attendance_{student.id}', '').strip()
+                    if status not in valid_statuses:
+                        continue
+                    record, created = Attendance.objects.update_or_create(
+                        resident=student,
+                        attendance_date=selected_date,
+                        defaults={'status': status, 'marked_by': request.user}
+                    )
+                    saved_count += 1
+            if saved_count:
+                messages.success(request, f'Attendance saved for {saved_count} student(s) on {selected_date:%d %b %Y}.')
+            else:
+                messages.warning(request, 'Choose an attendance status for at least one student.')
+        except IntegrityError:
+            messages.error(request, 'Attendance could not be saved due to a conflicting update. Please retry.')
+        return redirect(f"{reverse('warden_attendance')}?date={selected_date.isoformat()}")
+
+    records = Attendance.objects.filter(
+        attendance_date=selected_date,
+        resident__in=students
+    ).select_related('resident')
+    attendance_by_resident = {record.resident_id: record for record in records}
+    for student in students:
+        student.attendance_record = attendance_by_resident.get(student.id)
+
+    status_counts = {
+        status: records.filter(status=status).count()
+        for status, label in Attendance.Status.choices
+    }
+    context = {
+        'students': students,
+        'selected_date': selected_date,
+        'status_counts': status_counts,
+        'marked_count': records.count(),
+        'student_count': students.count(),
+        'status_choices': Attendance.Status.choices,
+    }
+    return render(request, 'wardens/attendance.html', context)
