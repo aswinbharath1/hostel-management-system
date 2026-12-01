@@ -10,7 +10,7 @@ from decimal import Decimal
 from payments.models import Fee, RentAdvance
 from allocations.models import Allocation
 from properties.models import Room
-from reservations.models import AccommodationRequest
+from reservations.models import AccommodationRequest, Reservation
 from payments.models import Payment, RentAdvance    
 User = get_user_model()
 from complaints.models import Complaint
@@ -518,10 +518,18 @@ def resident_my_room(request):
             'facilities': room.facilities.all(),
         }
 
+    stay_reservation = None
+    if allocation:
+        stay_reservation = Reservation.objects.filter(
+            resident=request.user,
+            status=Reservation.Status.CONFIRMED
+        ).order_by('-check_in_date').first()
+
     context = {
         'allocation': allocation,
         'room_info': room_info,
         'allocation_history': allocation_history,
+        'stay_reservation': stay_reservation,
     }
 
     return render(
