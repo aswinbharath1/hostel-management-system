@@ -1191,7 +1191,7 @@ def attendance_register(request):
             return redirect(f"{reverse('warden_attendance')}?date={today.isoformat()}")
 
     search_query = (request.POST.get('search') if request.method == 'POST' else request.GET.get('search', '')).strip()
-    category_id = (request.POST.get('category') if request.method == 'POST' else request.GET.get('category', '')).strip()
+    category_id = ((request.POST.get('category') or '') if request.method == 'POST' else (request.GET.get('category') or '')).strip()
     enabled_categories = User._meta.get_field('category').remote_field.model.objects.filter(
         is_active=True, attendance_enabled=True
     ).order_by('name')
