@@ -27,6 +27,7 @@ def notification_list(request):
 
 
 @login_required
+@require_POST
 def open_notification(request, notification_id):
     notification = get_object_or_404(
         Notification,
@@ -37,4 +38,12 @@ def open_notification(request, notification_id):
     notification.is_read = True
     notification.save(update_fields=['is_read'])
 
-    return redirect(notification.link)
+    destination = notification.link or ''
+    if not url_has_allowed_host_and_scheme(
+        destination,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
+        destination = ''
+
+    return redirect(destination or 'notification_list')
