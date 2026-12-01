@@ -3398,3 +3398,21 @@ textarea.form-control { min-height: 100px; }
 }
 
 body.sidebar-open { overflow: hidden; }
+
+
+/* Theme switch; light mode remains default, dark is an explicit body class. */
+.theme-toggle-btn { display:inline-flex !important;align-items:center;justify-content:center;width:42px;height:42px;flex:0 0 42px;border:1px solid #e4e7f0 !important;border-radius:12px;background:#fff !important;color:#555b9b !important;font-size:17px;cursor:pointer; }
+.theme-toggle-btn:hover { background:#f1f2fb !important;border-color:#cfd3ee !important; }
+.theme-toggle-btn:focus-visible { outline:3px solid rgba(99,91,196,.35);outline-offset:2px; }
+body.theme-dark { background:#0b1020 !important;color:#eaf0ff !important; }
+body.theme-dark .main-content, body.theme-dark .page-content { background:#0b1020 !important;color:#eaf0ff !important; }
+body.theme-dark .top-navbar { background:#151d2e !important;border-color:#2b3850 !important;color:#f2f5ff !important; }
+body.theme-dark .top-navbar .sidebar-toggle, body.theme-dark .top-navbar .notification-btn, body.theme-dark .theme-toggle-btn { background:#202b40 !important;border-color:#35435d !important;color:#eaf0ff !important; }
+body.theme-dark .page-content h1, body.theme-dark .page-content h2, body.theme-dark .page-content h3, body.theme-dark .page-content h4, body.theme-dark .page-content h5, body.theme-dark .page-content h6 { color:#f2f5ff !important; }
+body.theme-dark .summary-card, body.theme-dark .dashboard-panel, body.theme-dark .resident-table-panel, body.theme-dark .page-content .card, body.theme-dark .page-content .table-responsive { background:#151d2e !important;color:#eaf0ff !important;border-color:#2b3850 !important; }
+body.theme-dark .summary-card p, body.theme-dark .dashboard-panel p { color:#aebbd2 !important; }
+body.theme-dark .summary-card h4, body.theme-dark .dashboard-panel h5 { color:#f2f5ff !important; }
+body.theme-dark .page-content .table { color:#eaf0ff !important;--bs-table-color:#eaf0ff;--bs-table-bg:transparent;--bs-table-border-color:#2b3850;--bs-table-striped-bg:#1a2538;--bs-table-striped-color:#eaf0ff;--bs-table-hover-bg:#202c42;--bs-table-hover-color:#fff; }
+body.theme-dark .page-content .table thead th { background:#1d293d !important;color:#cbd6eb !important;border-color:#2b3850 !important; }
+body.theme-dark .page-content .table tbody td { color:#e3eaf8 !important;border-color:#2b3850 !important; }
+body.theme-dark .page-content input, body.theme-dark .page-content select, body.theme-dark .page-content textarea, body.theme-dark .page-content .form-control, body.theme-dark .page-content .form-select { background:#101827 !important;color:#f3f6ff !important;border-color:#35435d !important; }
