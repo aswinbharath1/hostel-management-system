@@ -4,6 +4,7 @@ from .reports import warden_reports
 
 urlpatterns = [
     path('reports/', warden_reports, name='warden_reports'),
+    path('attendance/', views.attendance_register, name='warden_attendance'),
     path('dashboard/', views.warden_dashboard, name='warden_dashboard'),
     path('residents/', views.resident_list, name='warden_resident_list'),
     path('residents/<int:resident_id>/',views.resident_detail,name='warden_resident_detail'),
