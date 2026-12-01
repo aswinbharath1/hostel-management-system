@@ -1,0 +1,38 @@
+{% extends 'wardens/base.html' %}
+{% block title %}Resident Vacate Requests | HostelMate{% endblock %}
+{% block content %}
+<div class="dashboard-header">
+    <div><h2>Vacate Requests</h2><p>Review resident check-out requests.</p></div>
+</div>
+<div class="dashboard-panel p-3">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead><tr><th>Resident</th><th>Room / Bed</th><th>Requested Date</th><th>Reason</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+            {% for item in vacate_requests %}
+                <tr>
+                    <td>{{ item.allocation.resident.full_name|default:item.allocation.resident.username }}</td>
+                    <td>{{ item.allocation.bed.room.room_number }} / {{ item.allocation.bed.bed_number }}</td>
+                    <td>{{ item.requested_vacate_date|date:"d M Y" }}</td>
+                    <td>{{ item.reason|default:"—" }}</td>
+                    <td><span class="badge {% if item.status == 'PENDING' %}bg-warning text-dark{% elif item.status == 'APPROVED' %}bg-success{% else %}bg-secondary{% endif %}">{{ item.get_status_display }}</span></td>
+                    <td>
+                    {% if item.status == 'PENDING' %}
+                        <form method="POST" action="{% url 'warden_review_vacate_request' item.id %}" class="d-flex gap-2">
+                            {% csrf_token %}
+                            <button name="action" value="approve" class="btn btn-sm btn-success">Approve</button>
+                            <button name="action" value="reject" class="btn btn-sm btn-outline-danger">Reject</button>
+                        </form>
+                    {% elif item.status == 'APPROVED' and item.allocation.is_active %}
+                        <a class="btn btn-sm btn-primary" href="{% url 'warden_vacate_bed' item.allocation.id %}">Settle & Vacate</a>
+                    {% else %}—{% endif %}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6" class="text-center text-muted py-4">No vacate requests yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

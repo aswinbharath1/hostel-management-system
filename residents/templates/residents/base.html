@@ -21,7 +21,7 @@
           href="{% static 'residents/css/dashboard.css' %}">
 </head>
 
-<body>
+<body class="resident-theme">
 
 <div class="dashboard-wrapper resident-portal">
 
@@ -130,24 +130,7 @@
                 <span>Notices</span>
             </a>
         </li>
-        
-        
-        <!-- Stay Details - Add URL when available -->
-        <li>
-                <a href="#"
-                   class="resident-nav-disabled"
-                   aria-disabled="true"
-                   title="Stay Details page coming soon">
-
-                   <i class="fa-solid fa-calendar-days"></i>
-                   <span>Stay Details</span>
-                   
-
-                </a>
-            </li>
-
-
-            <!-- Visitors - Add URL when available -->
+<!-- Visitors - Add URL when available -->
             <!-- Visitors -->
                 <li>
                     <a href="{% url 'stays:resident_visitor_history' %}"
@@ -220,6 +203,10 @@
 
 
             <div class="navbar-right resident-navbar-right">
+                <button type="button" class="theme-toggle-btn" id="themeToggle" aria-label="Switch to dark mode" aria-pressed="false" title="Switch theme">
+                    <i class="fa-solid fa-moon" aria-hidden="true"></i>
+                </button>
+
 
                 <!-- Notifications -->
                 <a href="{% url 'notification_list' %}"

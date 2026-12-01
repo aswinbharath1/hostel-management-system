@@ -21,6 +21,7 @@
 <body>
 
 <div class="dashboard-wrapper">
+    <button class="sidebar-overlay" id="sidebarOverlay" type="button" aria-label="Close navigation"></button>
 
     <!-- Sidebar -->
     <aside class="sidebar" id="sidebar">
@@ -32,6 +33,7 @@
             <span>HostelMate</span>
         </div>
 
+        <div class="sidebar-caption">WORKSPACE</div>
         <ul class="sidebar-menu">
 
             <li>
@@ -42,9 +44,10 @@
                 </a>
             </li>
 
+            <li class="sidebar-section-label">PEOPLE & STAYS</li>
             <li>
                 <a href="{% url 'warden_resident_list' %}"
-                class="{% if request.resolver_match.url_name == 'warden_resident_list' %}active{% endif %}">
+                class="{% if request.resolver_match.url_name == 'warden_resident_list' or request.resolver_match.url_name == 'warden_resident_detail' %}active{% endif %}">
                     <i class="fa-solid fa-users"></i>
                     <span>Residents</span>
                 </a>
@@ -52,16 +55,24 @@
 
             <li>
                 <a href="{% url 'warden_accommodation_requests' %}"
-                class="{% if request.resolver_match.url_name == 'warden_accommodation_requests' %}active{% endif %}">
+                class="{% if request.resolver_match.url_name == 'warden_accommodation_requests' or request.resolver_match.url_name == 'warden_accommodation_request_detail' %}active{% endif %}">
                     <i class="fa-solid fa-clipboard-list"></i>
                     <span>Accommodation Requests</span>
                 </a>
             </li>
            <li>
                 <a href="{% url 'warden_allocation_list' %}"
-                class="{% if request.resolver_match.url_name == 'warden_allocation_list' or request.resolver_match.url_name == 'warden_allocate_bed' %}active{% endif %}">
+                class="{% if request.resolver_match.url_name == 'warden_allocation_list' or request.resolver_match.url_name == 'warden_allocate_bed' or request.resolver_match.url_name == 'warden_vacate_bed' %}active{% endif %}">
                     <i class="fa-solid fa-bed"></i>
                     <span>Room Allocation</span>
+                </a>
+            </li>
+
+            <li>
+                <a href="{% url 'warden_vacate_requests' %}"
+                class="{% if request.resolver_match.url_name == 'warden_vacate_requests' %}active{% endif %}">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Vacate Requests</span>
                 </a>
             </li>
 
@@ -73,6 +84,7 @@
                 </a>
             </li>
 
+            <li class="sidebar-section-label">FACILITIES</li>
             <li>
                 <a href="{% url 'warden_room_list' %}"
                 class="{% if request.resolver_match.url_name == 'warden_room_list' or request.resolver_match.url_name == 'warden_room_detail' %}active{% endif %}">
@@ -80,9 +92,10 @@
                     <span>Rooms</span>
                 </a>
             </li>
+            <li class="sidebar-section-label">OPERATIONS</li>
             <li>
                 <a href="{% url 'warden_payment_list' %}"
-                class="{% if request.resolver_match.url_name == 'warden_payment_list' %}active{% endif %}">
+                class="{% if request.resolver_match.url_name == 'warden_payment_list' or request.resolver_match.url_name == 'warden_record_payment' %}active{% endif %}">
                     <i class="fa-solid fa-wallet"></i>
                     <span>Payments</span>
                 </a>
@@ -130,25 +143,30 @@
         <!-- Top Navbar -->
         <nav class="top-navbar">
 
-            <button class="sidebar-toggle" id="sidebarToggle">
+            <button class="sidebar-toggle" id="sidebarToggle" type="button" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">
                 <i class="fa-solid fa-bars"></i>
             </button>
 
             <div class="navbar-right">
+                <div class="navbar-context"><span class="navbar-context-dot"></span> Warden workspace</div>
+                <button type="button" class="theme-toggle-btn" id="themeToggle" aria-label="Switch to dark mode" aria-pressed="false" title="Switch theme">
+                    <i class="fa-solid fa-moon" aria-hidden="true"></i>
+                </button>
                 <button class="notification-btn">
                     <i class="fa-solid fa-bell"></i>
                 </button>
 
                 <div class="profile-dropdown">
-                    <i class="fa-solid fa-circle-user"></i>
-                    <span>{{ request.user.full_name|default:request.user.username }}</span>
+                    <span class="profile-avatar">{{ request.user.full_name|default:request.user.username|slice:":1"|upper }}</span>
+                    <span class="profile-name">{{ request.user.full_name|default:request.user.username }}</span>
+                    <span class="profile-role">Warden</span>
                 </div>
             </div>
 
         </nav>
 
                 {% if messages %}
-                    <div class="container mt-3">
+                    <div class="warden-messages">
                         {% for message in messages %}
                             <div class="alert alert-{{ message.tags }} alert-dismissible fade show"
                                 role="alert">

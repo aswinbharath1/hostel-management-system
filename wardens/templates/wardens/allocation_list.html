@@ -101,17 +101,11 @@
                             </form>
                         {% endif %}
 
-                        <form method="POST"
-                              action="{% url 'warden_vacate_bed' allocation.id %}"
-                              onsubmit="return confirm('Are you sure you want to vacate this bed?');">
-                            {% csrf_token %}
-
-                            <button type="submit"
-                                    class="action-btn vacate-btn">
-                                <i class="fa-solid fa-right-from-bracket"></i>
-                                Vacate
-                            </button>
-                        </form>
+                        <a href="{% url 'warden_vacate_bed' allocation.id %}"
+                           class="action-btn vacate-btn">
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                            Vacate / Settle
+                        </a>
 
                     </div>
                 </td>

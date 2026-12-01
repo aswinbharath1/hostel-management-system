@@ -1,6 +1,24 @@
 
 document.addEventListener('DOMContentLoaded', function () {
 
+    const themeToggle = document.getElementById('themeToggle');
+    const savedTheme = localStorage.getItem('hostelmate-theme');
+    if (savedTheme === 'dark') document.body.classList.add('theme-dark');
+    function refreshThemeButton() {
+        if (!themeToggle) return;
+        const dark = document.body.classList.contains('theme-dark');
+        themeToggle.setAttribute('aria-pressed', String(dark));
+        themeToggle.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+        themeToggle.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+        themeToggle.innerHTML = dark ? '<i class="fa-solid fa-sun" aria-hidden="true"></i>' : '<i class="fa-solid fa-moon" aria-hidden="true"></i>';
+    }
+    refreshThemeButton();
+    if (themeToggle) themeToggle.addEventListener('click', function () {
+        const dark = document.body.classList.toggle('theme-dark');
+        localStorage.setItem('hostelmate-theme', dark ? 'dark' : 'light');
+        refreshThemeButton();
+    });
+
     const sidebar = document.getElementById('sidebar');
     const sidebarToggle = document.getElementById('sidebarToggle');
     const sidebarOverlay = document.getElementById('sidebarOverlay');

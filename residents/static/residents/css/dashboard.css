@@ -1551,6 +1551,21 @@ button {
 }
 
 /* Summary cards */
+@media (min-width: 1200px) {
+    .dashboard-summary-row {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 1.5rem !important;
+        margin-bottom: 8px;
+    }
+
+    .dashboard-summary-row > div {
+        width: auto;
+        max-width: none;
+        padding: 0;
+    }
+}
+
 .dashboard-summary-row {
     margin-bottom: 8px;
 }
@@ -4147,3 +4162,177 @@ button {
 
 
 
+
+
+
+/* Resident theme support: light is default; dark is explicitly toggled. */
+.theme-toggle-btn {
+    display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;flex:0 0 42px;
+    border:1px solid #e4e7f0;border-radius:12px;background:#fff;color:#555b9b;font-size:17px;cursor:pointer;
+}
+.theme-toggle-btn:hover { background:#f1f2fb;border-color:#cfd3ee; }
+.theme-toggle-btn:focus-visible { outline:3px solid rgba(99,91,196,.35);outline-offset:2px; }
+
+body.theme-dark { background:#0b1020 !important;color:#eaf0ff !important; }
+body.theme-dark .resident-main-content, body.theme-dark .resident-page-content { background:#0b1020 !important;color:#eaf0ff !important; }
+body.theme-dark .resident-sidebar { background:#111a2b !important;color:#eaf0ff !important; }
+body.theme-dark .resident-sidebar-menu a { color:#c4cde0 !important; }
+body.theme-dark .resident-sidebar-menu a.active, body.theme-dark .resident-sidebar-menu a:hover { background:#2d3159 !important;color:#fff !important; }
+body.theme-dark .resident-top-navbar { background:#151d2e !important;border-color:#2b3850 !important;color:#f2f5ff !important; }
+body.theme-dark .resident-navbar-page-title, body.theme-dark .resident-navbar-page-title span,
+body.theme-dark .resident-user-profile, body.theme-dark .resident-user-profile span { color:#f2f5ff !important; }
+body.theme-dark .theme-toggle-btn, body.theme-dark .resident-notification-link { background:#202b40 !important;border-color:#35435d !important;color:#eaf0ff !important; }
+body.theme-dark .resident-page-content h1, body.theme-dark .resident-page-content h2,
+body.theme-dark .resident-page-content h3, body.theme-dark .resident-page-content h4,
+body.theme-dark .resident-page-content h5, body.theme-dark .resident-page-content h6,
+body.theme-dark .resident-page-content strong, body.theme-dark .resident-page-content b { color:#f2f5ff !important; }
+body.theme-dark .resident-page-content p, body.theme-dark .resident-page-content small,
+body.theme-dark .resident-page-content .text-muted, body.theme-dark .resident-page-content .text-secondary,
+body.theme-dark .resident-page-content .form-text { color:#aebbd2 !important; }
+body.theme-dark .resident-page-content .dashboard-panel, body.theme-dark .resident-page-content .summary-card,
+body.theme-dark .resident-page-content .profile-card, body.theme-dark .resident-page-content .info-card,
+body.theme-dark .resident-page-content .profile-panel, body.theme-dark .resident-page-content .rent-panel,
+body.theme-dark .resident-page-content .my-room-card, body.theme-dark .resident-page-content .complaint-form-card,
+body.theme-dark .resident-page-content .complaint-history-section, body.theme-dark .resident-page-content .resident-visitor-panel,
+body.theme-dark .resident-page-content .notice-detail-card, body.theme-dark .resident-page-content .accommodation-request-card,
+body.theme-dark .resident-page-content .vacate-request-card, body.theme-dark .resident-page-content .payment-card,
+body.theme-dark .resident-page-content .card, body.theme-dark .resident-page-content [class*="card"] {
+ background:#151d2e !important;color:#eaf0ff !important;border-color:#2b3850 !important;
+}
+body.theme-dark .resident-page-content label, body.theme-dark .resident-page-content th,
+body.theme-dark .resident-page-content .form-check-label { color:#c5d0e5 !important; }
+body.theme-dark .resident-page-content input:not([type="checkbox"]):not([type="radio"]),
+body.theme-dark .resident-page-content select, body.theme-dark .resident-page-content textarea,
+body.theme-dark .resident-page-content .form-control, body.theme-dark .resident-page-content .form-select {
+ color:#f3f6ff !important;background:#101827 !important;border-color:#35435d !important;
+}
+body.theme-dark .resident-page-content input::placeholder, body.theme-dark .resident-page-content textarea::placeholder { color:#91a0ba !important;opacity:1; }
+body.theme-dark .resident-page-content .table {
+ color:#eaf0ff !important;--bs-table-color:#eaf0ff;--bs-table-bg:transparent;--bs-table-border-color:#2b3850;
+ --bs-table-striped-bg:#1a2538;--bs-table-striped-color:#eaf0ff;--bs-table-hover-bg:#202c42;--bs-table-hover-color:#fff;
+}
+body.theme-dark .resident-page-content .table thead th { background:#1d293d !important;color:#cbd6eb !important;border-color:#2b3850 !important; }
+body.theme-dark .resident-page-content .table tbody td { color:#e3eaf8 !important;border-color:#2b3850 !important; }
+body.theme-dark .resident-page-content .bg-white { background:#151d2e !important;color:#eaf0ff !important; }
+body.theme-dark .resident-page-content a:not(.btn) { color:#b8adff; }
+body.theme-dark .resident-page-content .btn-close { filter:invert(1) grayscale(1); }
+
+
+/* Resident portal dark theme readability refinements.
+   All selectors are scoped to the resident body so Warden/Admin styles are untouched. */
+body.resident-theme.theme-dark {
+    color: #e8edf8 !important;
+    color-scheme: dark;
+}
+body.resident-theme.theme-dark .resident-page-content {
+    color: #e8edf8 !important;
+}
+body.resident-theme.theme-dark .resident-page-content [style*="background: #fff"],
+body.resident-theme.theme-dark .resident-page-content [style*="background:#fff"],
+body.resident-theme.theme-dark .resident-page-content [style*="background-color: white"],
+body.resident-theme.theme-dark .resident-page-content [style*="background-color:#fff"],
+body.resident-theme.theme-dark .resident-page-content [style*="background: white"] {
+    background: #151d2e !important;
+    color: #e8edf8 !important;
+}
+body.resident-theme.theme-dark .resident-page-content .bg-light,
+body.resident-theme.theme-dark .resident-page-content .bg-white,
+body.resident-theme.theme-dark .resident-page-content .list-group-item,
+body.resident-theme.theme-dark .resident-page-content .dropdown-menu,
+body.resident-theme.theme-dark .resident-page-content .modal-content,
+body.resident-theme.theme-dark .resident-page-content .offcanvas,
+body.resident-theme.theme-dark .resident-page-content .accordion-item,
+body.resident-theme.theme-dark .resident-page-content .accordion-button:not(.collapsed) {
+    background-color: #151d2e !important;
+    color: #e8edf8 !important;
+    border-color: #2b3850 !important;
+}
+body.resident-theme.theme-dark .resident-page-content .accordion-button {
+    background-color: #151d2e !important;
+    color: #e8edf8 !important;
+}
+body.resident-theme.theme-dark .resident-page-content .text-dark,
+body.resident-theme.theme-dark .resident-page-content .text-body,
+body.resident-theme.theme-dark .resident-page-content .text-black,
+body.resident-theme.theme-dark .resident-page-content .text-primary,
+body.resident-theme.theme-dark .resident-page-content .card-title,
+body.resident-theme.theme-dark .resident-page-content .card-text,
+body.resident-theme.theme-dark .resident-page-content .list-group-item,
+body.resident-theme.theme-dark .resident-page-content .dropdown-item,
+body.resident-theme.theme-dark .resident-page-content .modal-title,
+body.resident-theme.theme-dark .resident-page-content .modal-body,
+body.resident-theme.theme-dark .resident-page-content .modal-footer {
+    color: #e8edf8 !important;
+}
+body.resident-theme.theme-dark .resident-page-content .text-muted,
+body.resident-theme.theme-dark .resident-page-content .text-secondary,
+body.resident-theme.theme-dark .resident-page-content .small,
+body.resident-theme.theme-dark .resident-page-content small {
+    color: #aebbd2 !important;
+}
+body.resident-theme.theme-dark .resident-page-content .border,
+body.resident-theme.theme-dark .resident-page-content [class*="border-"] {
+    border-color: #2b3850 !important;
+}
+body.resident-theme.theme-dark .resident-page-content .alert {
+    background: #1a2538 !important;
+    color: #e8edf8 !important;
+    border-color: #35435d !important;
+}
+body.resident-theme.theme-dark .resident-page-content .btn-light,
+body.resident-theme.theme-dark .resident-page-content .btn-outline-secondary {
+    background: #202b40 !important;
+    color: #e8edf8 !important;
+    border-color: #46536c !important;
+}
+body.resident-theme.theme-dark .resident-page-content .btn-primary,
+body.resident-theme.theme-dark .resident-page-content .btn-success,
+body.resident-theme.theme-dark .resident-page-content .btn-danger,
+body.resident-theme.theme-dark .resident-page-content .btn-warning,
+body.resident-theme.theme-dark .resident-page-content .btn-info {
+    color: #fff !important;
+}
+body.resident-theme.theme-dark .resident-page-content .badge,
+body.resident-theme.theme-dark .resident-page-content .status-paid,
+body.resident-theme.theme-dark .resident-page-content .status-pending,
+body.resident-theme.theme-dark .resident-page-content .status-overdue,
+body.resident-theme.theme-dark .resident-page-content .status-partial,
+body.resident-theme.theme-dark .resident-page-content .status-sent,
+body.resident-theme.theme-dark .resident-page-content .status-reviewing,
+body.resident-theme.theme-dark .resident-page-content .status-progress,
+body.resident-theme.theme-dark .resident-page-content .status-resolved,
+body.resident-theme.theme-dark .resident-page-content .status-rejected,
+body.resident-theme.theme-dark .resident-page-content .accommodation-badge {
+    color: inherit;
+}
+body.resident-theme.theme-dark .resident-page-content .table-light,
+body.resident-theme.theme-dark .resident-page-content .table-light > th,
+body.resident-theme.theme-dark .resident-page-content .table-light > td {
+    --bs-table-bg: #1d293d;
+    --bs-table-color: #dbe5f5;
+    background-color: #1d293d !important;
+    color: #dbe5f5 !important;
+}
+body.resident-theme.theme-dark .resident-page-content .form-check-input {
+    background-color: #101827;
+    border-color: #52617b;
+}
+body.resident-theme.theme-dark .resident-page-content .form-check-input:checked {
+    background-color: #655dc0;
+    border-color: #655dc0;
+}
+body.resident-theme.theme-dark .resident-page-content .dropdown-item:hover,
+body.resident-theme.theme-dark .resident-page-content .dropdown-item:focus {
+    background: #202c42 !important;
+    color: #fff !important;
+}
+body.resident-theme.theme-dark .resident-page-content .pagination .page-link {
+    background: #151d2e;
+    color: #c8c0ff;
+    border-color: #2b3850;
+}
+body.resident-theme.theme-dark .resident-page-content .pagination .active .page-link {
+    background: #655dc0;
+    color: #fff;
+    border-color: #655dc0;
+}
