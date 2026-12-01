@@ -1,0 +1,57 @@
+name: Django security and regression checks
+
+on:
+  push:
+    branches:
+      - main
+      - feature/warden-reports-export
+      - security/audit-hardening
+  pull_request:
+    branches:
+      - main
+      - feature/warden-reports-export
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: hostel_db
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: test-postgres-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d hostel_db"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DJANGO_SECRET_KEY: test-only-ci-secret-key-not-for-deployment
+      DJANGO_DEBUG: "False"
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1
+      DB_NAME: hostel_db
+      DB_USER: postgres
+      DB_PASSWORD: test-postgres-password
+      DB_HOST: 127.0.0.1
+      DB_PORT: "5432"
+      DJANGO_SESSION_COOKIE_SECURE: "False"
+      DJANGO_CSRF_COOKIE_SECURE: "False"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Check Django configuration
+        run: python manage.py check
+      - name: Check migration state
+        run: python manage.py makemigrations --check --dry-run
+      - name: Apply migrations
+        run: python manage.py migrate --noinput
+      - name: Run tests
+        run: python manage.py test
