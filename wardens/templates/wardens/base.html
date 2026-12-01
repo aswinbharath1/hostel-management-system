@@ -94,6 +94,12 @@
             </li>
             <li class="sidebar-section-label">OPERATIONS</li>
             <li>
+                <a href="{% url 'warden_reports' %}" class="{% if request.resolver_match.url_name == 'warden_reports' %}active{% endif %}">
+                    <i class="fa-solid fa-file-arrow-down"></i>
+                    <span>Reports</span>
+                </a>
+            </li>
+            <li>
                 <a href="{% url 'warden_payment_list' %}"
                 class="{% if request.resolver_match.url_name == 'warden_payment_list' or request.resolver_match.url_name == 'warden_record_payment' %}active{% endif %}">
                     <i class="fa-solid fa-wallet"></i>
