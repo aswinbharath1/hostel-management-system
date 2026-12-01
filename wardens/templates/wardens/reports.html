@@ -1,0 +1,26 @@
+{% extends "wardens/base.html" %}
+{% block title %}Reports | HostelMate Warden{% endblock %}
+{% block content %}
+<div class="container-fluid px-0">
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div><h1 class="h3 mb-1">Reports</h1><p class="text-muted mb-0">Generate operational reports and export filtered results.</p></div>
+    <span class="badge text-bg-light border">{{ total_rows }} records</span>
+  </div>
+  <div class="card border-0 shadow-sm mb-4"><div class="card-body">
+    <form method="get" class="row g-3 align-items-end">
+      <div class="col-12 col-md-4"><label class="form-label" for="reportType">Report type</label><select class="form-select" id="reportType" name="type">{% for value,label in report_choices %}<option value="{{ value }}" {% if selected_type == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+      <div class="col-6 col-md-2"><label class="form-label" for="fromDate">From</label><input class="form-control" type="date" id="fromDate" name="from" value="{{ start_date }}"></div>
+      <div class="col-6 col-md-2"><label class="form-label" for="toDate">To</label><input class="form-control" type="date" id="toDate" name="to" value="{{ end_date }}"></div>
+      <div class="col-12 col-md-2"><label class="form-label" for="building">Block</label><select class="form-select" id="building" name="building"><option value="">All blocks</option>{% for building in buildings %}<option value="{{ building.id }}" {% if selected_building|stringformat:"s" == building.id|stringformat:"s" %}selected{% endif %}>{{ building.name }}</option>{% endfor %}</select></div>
+      <div class="col-12 col-md-2"><label class="form-label" for="category">Resident category</label><select class="form-select" id="category" name="category"><option value="">All categories</option>{% for category in categories %}<option value="{{ category.id }}" {% if selected_category|stringformat:"s" == category.id|stringformat:"s" %}selected{% endif %}>{{ category.name }}</option>{% endfor %}</select></div>
+      <div class="col-12 col-md-3"><label class="form-label" for="status">Status (if applicable)</label><input class="form-control" id="status" name="status" value="{{ selected_status }}" placeholder="e.g. PAID, PENDING, ACTIVE, IN"></div>
+      <div class="col-12 col-md-9 d-flex flex-wrap gap-2"><button class="btn btn-primary" type="submit">Generate report</button><button class="btn btn-outline-secondary" type="submit" name="export" value="csv">Download CSV</button><button class="btn btn-outline-secondary" type="submit" name="export" value="pdf">Download PDF</button><a class="btn btn-link" href="{% url 'warden_reports' %}">Reset</a></div>
+    </form>
+  </div></div>
+  <div class="card border-0 shadow-sm"><div class="card-header bg-white py-3"><strong>Report preview</strong><span class="text-muted small ms-2">Showing up to 250 rows</span></div>
+    <div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead class="table-light"><tr>{% for header in headers %}<th scope="col">{{ header }}</th>{% endfor %}</tr></thead><tbody>
+    {% for row in rows %}<tr>{% for cell in row %}<td>{{ cell|default:"—" }}</td>{% endfor %}</tr>{% empty %}<tr><td colspan="{{ headers|length }}" class="text-center text-muted py-5">No records match these filters.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </div>
+</div>
+{% endblock %}
