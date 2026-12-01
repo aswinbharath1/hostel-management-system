@@ -7,11 +7,9 @@
     <p class="text-muted">Updates about your hostel account.</p>
 
     {% for notification in notifications %}
-        <a
-            href="{% url 'open_notification' notification.id %}"
-            class="text-decoration-none text-dark"
-        >
-            <div class="card mb-3 {% if not notification.is_read %}border-primary{% endif %}">
+        <form method="post" action="{% url 'open_notification' notification.id %}" class="mb-3">
+            {% csrf_token %}
+            <button type="submit" class="card w-100 text-start text-dark {% if not notification.is_read %}border-primary{% endif %}" style="cursor:pointer;">
                 <div class="card-body">
 
                     <div class="d-flex justify-content-between">
@@ -29,8 +27,8 @@
                     </small>
 
                 </div>
-            </div>
-        </a>
+            </button>
+        </form>
 
     {% empty %}
         <div class="alert alert-info">

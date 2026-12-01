@@ -351,7 +351,9 @@ def edit_profile(request):
             'emergency_contact_number', ''
         ).strip()
 
-        category_id = request.POST.get('category', '')
+        # Resident category is managed by hostel staff; do not trust a
+        # category value submitted by the profile-edit form.
+        category = user.category
 
         errors = []
 
@@ -382,13 +384,8 @@ def edit_profile(request):
         if not emergency_contact_name:
             errors.append('Emergency contact name is required.')
 
-        category = next(
-            (item for item in categories if str(item.id) == category_id),
-            None
-        )
-
         if not category:
-            errors.append('Please select a valid resident category.')
+            errors.append('Your resident category is not set. Please contact hostel management.')
 
         if not errors:
             category_details = {}
@@ -407,7 +404,6 @@ def edit_profile(request):
             user.address = address
             user.emergency_contact_name = emergency_contact_name
             user.emergency_contact_number = emergency_contact_number
-            user.category = category
             user.category_details = category_details
 
             user.save()
