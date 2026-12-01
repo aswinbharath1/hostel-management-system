@@ -20,6 +20,10 @@ class ResidentCategory(models.Model):
     slug = models.SlugField(max_length=100, unique=True)
     description = models.TextField(blank=True)
     is_active = models.BooleanField(default=True)
+    attendance_enabled = models.BooleanField(
+        default=False,
+        help_text='Enable daily attendance tracking for residents in this category.'
+    )
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
