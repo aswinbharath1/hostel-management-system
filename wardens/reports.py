@@ -4,7 +4,7 @@ from io import BytesIO
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
-from django.db.models import Count, Sum
+from django.db.models import Count, Sum, Q
 from django.http import HttpResponse
 from django.shortcuts import redirect, render
 from django.utils import timezone
@@ -52,7 +52,7 @@ def _report_rows(kind, start, end, building_id, category_id, status):
         buildings = Building.objects.annotate(
             room_capacity=Sum("floors__rooms__capacity"),
             total_beds=Count("floors__rooms__beds", distinct=True),
-            occupied=Count("floors__rooms__beds__allocations", filter=__import__("django").db.models.Q(floors__rooms__beds__allocations__is_active=True), distinct=True),
+            occupied=Count("floors__rooms__beds__allocations", filter=Q(floors__rooms__beds__allocations__is_active=True), distinct=True),
         ).order_by("name")
         if building_id:
             buildings = buildings.filter(id=building_id)
@@ -94,7 +94,8 @@ def _report_rows(kind, start, end, building_id, category_id, status):
         if category_id:
             payments = payments.filter(fee__allocation__resident__category_id=category_id)
         if status:
-            payments = payments.filter(fee__status=status)
+            matching_fees = [fee.id for fee in Fee.objects.select_related("allocation").all() if fee.status == status]
+            payments = payments.filter(fee_id__in=matching_fees)
         headers = ["Payment ID", "Resident", "Block", "Fee period", "Amount received", "Method", "Transaction ref", "Paid at", "Fee status"]
         rows = [[p.id, p.fee.allocation.resident.full_name or p.fee.allocation.resident.username, p.fee.allocation.bed.room.floor.building.name, p.fee.period_start, p.amount, p.get_payment_method_display(), p.transaction_ref, timezone.localtime(p.paid_at).strftime("%Y-%m-%d %H:%M"), p.fee.status] for p in payments]
 
