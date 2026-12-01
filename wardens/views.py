@@ -1183,9 +1183,12 @@ def attendance_register(request):
         if parsed_date:
             selected_date = parsed_date
 
-    if selected_date > timezone.localdate():
-        selected_date = timezone.localdate()
+    today = timezone.localdate()
+    if selected_date > today:
+        selected_date = today
         messages.warning(request, 'Attendance cannot be marked for a future date.')
+        if request.method == 'POST':
+            return redirect(f"{reverse('warden_attendance')}?date={today.isoformat()}")
 
     students = User.objects.filter(
         role=User.Role.RESIDENT,
