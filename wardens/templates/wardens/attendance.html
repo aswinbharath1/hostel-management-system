@@ -1,0 +1,102 @@
+{% extends "wardens/base.html" %}
+{% block title %}Attendance Register | HostelMate Warden{% endblock %}
+{% block content %}
+<style>
+.att-page{--att-ink:#202b4d;--att-muted:#77819a;--att-accent:#5968d6}
+.att-hero{background:linear-gradient(120deg,#202b4d,#394b7c);color:#fff;border-radius:18px;padding:26px 28px;position:relative;overflow:hidden}
+.att-hero:after{content:"";position:absolute;width:220px;height:220px;border:30px solid #ffffff0d;border-radius:50%;right:-60px;top:-90px}
+.att-hero p{color:#d1d8ec}
+.att-panel{background:#fff;border:1px solid #e9ecf3;border-radius:16px;box-shadow:0 5px 18px #20294308;overflow:hidden}
+.att-panel-head{padding:20px 22px;border-bottom:1px solid #eef0f5}
+.att-stat{background:#fff;border:1px solid #e9ecf3;border-radius:14px;padding:17px 19px;height:100%}
+.att-stat-label{font-size:.75rem;font-weight:700;color:var(--att-muted);letter-spacing:.04em;text-transform:uppercase}
+.att-stat-value{font-size:1.65rem;font-weight:800;color:var(--att-ink);margin-top:7px}
+.att-toolbar{padding:18px 22px;background:#fafbfe;border-bottom:1px solid #eef0f5}
+.att-table{margin:0}
+.att-table thead th{background:#f5f7fb;color:#6e7892;font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;padding:13px 17px;border-bottom:1px solid #e8ebf2;white-space:nowrap}
+.att-table td{padding:13px 17px;vertical-align:middle;border-color:#eff1f6}
+.att-person{display:flex;align-items:center;gap:12px;min-width:220px}
+.att-avatar{width:38px;height:38px;border-radius:12px;background:#eef0ff;color:#5968d6;display:grid;place-items:center;font-weight:800}
+.att-name{font-weight:700;color:#27324d}
+.att-sub{font-size:.78rem;color:#8790a4}
+.att-status-select{min-width:150px;border-radius:10px;font-weight:650;border-color:#e2e6ef}
+.att-status-select.present{background-color:#e8f7ef;color:#217d55;border-color:#c8ead7}
+.att-status-select.absent{background-color:#fff0f0;color:#b64b4b;border-color:#f3d4d4}
+.att-status-select.leave{background-color:#fff5df;color:#a16b12;border-color:#f1dfb7}
+.att-savebar{position:sticky;bottom:12px;z-index:5;margin:16px;background:#fff;border:1px solid #e7eaf2;border-radius:14px;padding:14px 16px;box-shadow:0 12px 35px #20294318}
+@media(max-width:767px){.att-hero{padding:22px}.att-panel-head,.att-toolbar{padding:16px}}
+</style>
+<div class="container-fluid px-0 att-page">
+  <div class="att-hero mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 position-relative" style="z-index:1">
+      <div><div class="small text-uppercase fw-bold mb-2" style="letter-spacing:.12em;color:#c7d0f8">Warden workspace / student services</div><h1 class="h3 fw-bold mb-2">Attendance register</h1><p class="mb-0">Mark, review and update daily student attendance.</p></div>
+      <div class="text-end"><div class="small" style="color:#cbd3e7">Selected date</div><div class="fs-4 fw-bold">{{ selected_date|date:"D, d M Y" }}</div></div>
+    </div>
+  </div>
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3"><div class="att-stat"><div class="att-stat-label">Student residents</div><div class="att-stat-value">{{ student_count }}</div><div class="small text-muted mt-1">Active student profiles</div></div></div>
+    <div class="col-6 col-xl-3"><div class="att-stat"><div class="att-stat-label">Marked</div><div class="att-stat-value">{{ marked_count }} <span class="fs-6 text-muted fw-normal">/ {{ student_count }}</span></div><div class="small text-muted mt-1">Records saved for date</div></div></div>
+    <div class="col-6 col-xl-3"><div class="att-stat"><div class="att-stat-label">Present</div><div class="att-stat-value" style="color:#218257">{{ status_counts.PRESENT }}</div><div class="small text-muted mt-1">Students present</div></div></div>
+    <div class="col-6 col-xl-3"><div class="att-stat"><div class="att-stat-label">Absent / Leave</div><div class="att-stat-value"><span style="color:#ba4c4c">{{ status_counts.ABSENT }}</span><span class="text-muted fs-5 mx-1">/</span><span style="color:#a36c0b">{{ status_counts.LEAVE }}</span></div><div class="small text-muted mt-1">Absent and on leave</div></div></div>
+  </div>
+  <section class="att-panel">
+    <div class="att-panel-head d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div><h2 class="h5 fw-bold mb-1">Daily student list</h2><p class="text-muted small mb-0">Existing marks are preselected. You can update them and save again.</p></div>
+      <span class="badge rounded-pill text-bg-light border px-3 py-2">{{ students|length }} students</span>
+    </div>
+    <div class="att-toolbar">
+      <form method="get" class="d-flex flex-wrap align-items-end gap-2">
+        <div><label class="form-label small fw-semibold mb-1" for="attendanceDate">Attendance date</label><input type="date" class="form-control" id="attendanceDate" name="date" value="{{ selected_date|date:'Y-m-d' }}" max="{{ selected_date|date:'Y-m-d' }}"></div>
+        <button class="btn btn-outline-primary" type="submit"><i class="fa-solid fa-calendar-day me-2"></i>Load date</button>
+        <div class="ms-md-auto d-flex flex-wrap gap-2 align-items-center">
+          <span class="small text-muted fw-semibold">Quick mark:</span>
+          <button class="btn btn-sm btn-outline-success" type="button" data-fill-status="PRESENT">All present</button>
+          <button class="btn btn-sm btn-outline-danger" type="button" data-fill-status="ABSENT">All absent</button>
+          <button class="btn btn-sm btn-outline-warning" type="button" data-fill-status="LEAVE">All leave</button>
+        </div>
+      </form>
+    </div>
+    <form method="post" id="attendanceForm">
+      {% csrf_token %}
+      <input type="hidden" name="attendance_date" value="{{ selected_date|date:'Y-m-d' }}">
+      <div class="table-responsive">
+        <table class="table att-table">
+          <thead><tr><th style="width:55%">Student resident</th><th>Attendance status</th></tr></thead>
+          <tbody>
+          {% for student in students %}
+            <tr>
+              <td><div class="att-person"><div class="att-avatar">{{ student.full_name|default:student.username|slice:":1"|upper }}</div><div><div class="att-name">{{ student.full_name|default:student.username }}</div><div class="att-sub">{{ student.category.name }} · {{ student.email }}</div></div></div></td>
+              <td><select class="form-select att-status-select" name="attendance_{{ student.id }}" data-attendance-select>
+                <option value="">Not marked</option>
+                <option value="PRESENT" {% if student.attendance_record.status == "PRESENT" %}selected{% endif %}>Present</option>
+                <option value="ABSENT" {% if student.attendance_record.status == "ABSENT" %}selected{% endif %}>Absent</option>
+                <option value="LEAVE" {% if student.attendance_record.status == "LEAVE" %}selected{% endif %}>Leave</option>
+              </select></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="2" class="text-center py-5"><i class="fa-solid fa-user-graduate fa-2x text-muted mb-3"></i><h5 class="fw-bold">No active student residents</h5><p class="text-muted mb-0">Residents in a category containing “Student” will appear here.</p></td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if students %}
+      <div class="att-savebar d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div><div class="fw-bold text-dark">Save attendance</div><div class="small text-muted">Only rows with a selected status will be saved.</div></div>
+        <button class="btn btn-primary px-4" type="submit"><i class="fa-solid fa-check me-2"></i>Save attendance</button>
+      </div>
+      {% endif %}
+    </form>
+  </section>
+</div>
+<script>
+(function(){
+ const selects=[...document.querySelectorAll('[data-attendance-select]')];
+ function styleSelect(el){el.classList.remove('present','absent','leave');if(el.value)el.classList.add(el.value.toLowerCase());}
+ selects.forEach(styleSelect);
+ selects.forEach(el=>el.addEventListener('change',()=>styleSelect(el)));
+ document.querySelectorAll('[data-fill-status]').forEach(btn=>btn.addEventListener('click',()=>{
+   selects.forEach(el=>{el.value=btn.dataset.fillStatus;styleSelect(el);});
+ }));
+})();
+</script>
+{% endblock %}
