@@ -16,6 +16,7 @@ class ResidentCategoryFieldInline(admin.TabularInline):
 class ResidentCategoryAdmin(admin.ModelAdmin):
     list_display = ('name', 'slug', 'is_active', 'attendance_enabled', 'created_at')
     list_filter = ('is_active', 'attendance_enabled')
+    list_editable = ('attendance_enabled',)
     search_fields = ('name', 'slug')
     prepopulated_fields = {'slug': ('name',)}
     inlines = [ResidentCategoryFieldInline]
