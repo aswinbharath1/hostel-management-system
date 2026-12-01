@@ -4,6 +4,7 @@ cffi==2.1.1
 charset-normalizer==3.5.2
 cryptography==50.0.2
 Django==5.2.19
+django-axes[ipware]==9.1.0
 django-allauth==65.21.1
 idna==3.20
 oauthlib==4.0.1
