@@ -163,6 +163,12 @@
             </div>
 
 
+            <!-- Account security -->
+            <a href="{% url 'password_change' %}" class="logout-btn resident-logout-btn" style="text-decoration:none;margin-bottom:10px;">
+                <i class="fa-solid fa-key"></i>
+                <span>Change Password</span>
+            </a>
+
             <!-- Logout -->
             <form action="{% url 'logout_view' %}" method="POST">
                 {% csrf_token %}
