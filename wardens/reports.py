@@ -218,8 +218,20 @@ def warden_reports(request):
     end = _valid_date(request.GET.get("to"))
     if start and end and start > end:
         start, end = end, start
-    building_id = request.GET.get("building") or None
-    category_id = request.GET.get("category") or None
+    raw_building_id = request.GET.get("building", "").strip()
+    raw_category_id = request.GET.get("category", "").strip()
+
+    def valid_existing_id(raw_value, model):
+        if not raw_value:
+            return None
+        try:
+            parsed = int(raw_value)
+        except (TypeError, ValueError):
+            return None
+        return parsed if parsed > 0 and model.objects.filter(pk=parsed).exists() else None
+
+    building_id = valid_existing_id(raw_building_id, Building)
+    category_id = valid_existing_id(raw_category_id, ResidentCategory)
     status = request.GET.get("status", "").strip()
 
     headers, all_rows = _report_rows(kind, start, end, building_id, category_id, status) if kind else ([], [])
