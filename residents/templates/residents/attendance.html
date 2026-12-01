@@ -1,0 +1,51 @@
+{% extends "residents/base.html" %}
+{% block title %}My Attendance | HostelMate{% endblock %}
+{% block content %}
+<style>
+.my-att-page{--myatt-ink:#202b4d;--myatt-muted:#77819a;--myatt-accent:#5968d6}
+.myatt-hero{background:linear-gradient(120deg,#202b4d,#394b7c);border-radius:18px;padding:26px 28px;color:#fff;position:relative;overflow:hidden}
+.myatt-hero:after{content:"";position:absolute;width:210px;height:210px;border:30px solid #ffffff0d;border-radius:50%;right:-55px;top:-85px}
+.myatt-hero p{color:#d1d8ec}
+.myatt-panel{background:#fff;border:1px solid #e9ecf3;border-radius:16px;box-shadow:0 5px 18px #20294308;overflow:hidden}
+.myatt-head{padding:20px 22px;border-bottom:1px solid #eef0f5}
+.myatt-stat{background:#fff;border:1px solid #e9ecf3;border-radius:14px;padding:18px;height:100%}
+.myatt-stat-label{font-size:.74rem;font-weight:750;letter-spacing:.05em;color:var(--myatt-muted);text-transform:uppercase}
+.myatt-stat-value{font-size:1.7rem;font-weight:800;color:var(--myatt-ink);margin-top:8px;line-height:1.15}
+.myatt-rate{width:106px;height:106px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#5968d6 var(--attendance-rate),#edf0f7 0);position:relative;flex-shrink:0}
+.myatt-rate:before{content:"";position:absolute;inset:9px;background:#fff;border-radius:50%}
+.myatt-rate span{position:relative;font-size:1.2rem;font-weight:800;color:#202b4d}
+.myatt-table{margin:0}
+.myatt-table thead th{background:#f5f7fb;color:#6e7892;font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;padding:14px 18px;white-space:nowrap}
+.myatt-table td{padding:15px 18px;vertical-align:middle;border-color:#eff1f6;color:#47516b}
+.myatt-table tbody tr:nth-child(even){background:#fbfcfe}
+.myatt-pill{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;font-size:.75rem;font-weight:750}
+.myatt-pill.present{background:#e7f7ef;color:#218257}.myatt-pill.absent{background:#ffebeb;color:#ba4c4c}.myatt-pill.leave{background:#fff4dc;color:#a36c0b}
+@media(max-width:767px){.myatt-hero{padding:22px}.myatt-head{padding:16px}}
+</style>
+<div class="container-fluid px-0 my-att-page">
+  <div class="myatt-hero mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 position-relative" style="z-index:1">
+      <div><div class="small text-uppercase fw-bold mb-2" style="letter-spacing:.12em;color:#c7d0f8">Resident portal / student services</div><h1 class="h3 fw-bold mb-2">My Attendance</h1><p class="mb-0">A personal view of your attendance record at HostelMate.</p></div>
+      <div class="d-flex align-items-center gap-3"><div class="myatt-rate" style="--attendance-rate:{{ attendance_percent }}%"><span>{{ attendance_percent }}%</span></div><div><div class="small" style="color:#cbd3e7">Attendance rate</div><div class="fw-bold fs-5">Your progress</div></div></div>
+    </div>
+  </div>
+  {% if is_student %}
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3"><div class="myatt-stat"><div class="myatt-stat-label">Total sessions</div><div class="myatt-stat-value">{{ total_sessions }}</div><div class="small text-muted mt-1">Recorded attendance days</div></div></div>
+    <div class="col-6 col-xl-3"><div class="myatt-stat"><div class="myatt-stat-label">Present</div><div class="myatt-stat-value" style="color:#218257">{{ present_count }}</div><div class="small text-muted mt-1">Days marked present</div></div></div>
+    <div class="col-6 col-xl-3"><div class="myatt-stat"><div class="myatt-stat-label">Absent</div><div class="myatt-stat-value" style="color:#ba4c4c">{{ absent_count }}</div><div class="small text-muted mt-1">Days marked absent</div></div></div>
+    <div class="col-6 col-xl-3"><div class="myatt-stat"><div class="myatt-stat-label">Leave</div><div class="myatt-stat-value" style="color:#a36c0b">{{ leave_count }}</div><div class="small text-muted mt-1">Days marked on leave</div></div></div>
+  </div>
+  <section class="myatt-panel">
+    <div class="myatt-head d-flex flex-wrap align-items-center justify-content-between gap-2"><div><h2 class="h5 fw-bold mb-1">Attendance history</h2><p class="small text-muted mb-0">Your latest 100 recorded sessions are shown here.</p></div><span class="badge rounded-pill text-bg-light border px-3 py-2">{{ total_sessions }} records</span></div>
+    <div class="table-responsive"><table class="table myatt-table"><thead><tr><th>Date</th><th>Day</th><th>Status</th><th>Marked by</th></tr></thead><tbody>
+      {% for record in records %}
+      <tr><td class="fw-semibold text-dark">{{ record.attendance_date|date:"d M Y" }}</td><td>{{ record.attendance_date|date:"l" }}</td><td><span class="myatt-pill {{ record.status|lower }}"><i class="fa-solid {% if record.status == 'PRESENT' %}fa-circle-check{% elif record.status == 'ABSENT' %}fa-circle-xmark{% else %}fa-calendar-minus{% endif %}"></i>{{ record.get_status_display }}</span></td><td>{{ record.marked_by.full_name|default:record.marked_by.username }}</td></tr>
+      {% empty %}<tr><td colspan="4" class="text-center py-5"><div class="text-muted mb-3"><i class="fa-regular fa-calendar-check fa-2x"></i></div><h5 class="fw-bold">No attendance records yet</h5><p class="text-muted mb-0">Your attendance will appear here after it is marked by the Warden.</p></td></tr>{% endfor %}
+    </tbody></table></div>
+  </section>
+  {% else %}
+  <section class="myatt-panel p-5 text-center"><div class="mb-3 text-primary"><i class="fa-solid fa-user-graduate fa-3x"></i></div><h2 class="h5 fw-bold">Attendance is for student residents</h2><p class="text-muted mb-0">Your resident category does not currently have attendance enabled.</p></section>
+  {% endif %}
+</div>
+{% endblock %}
