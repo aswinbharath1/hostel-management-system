@@ -4162,3 +4162,236 @@ button {
 
 
 
+
+
+/* =========================================================
+   RESIDENT PORTAL — CONSISTENT DARK THEME / CONTRAST REPAIR
+   Keep page-specific layouts; normalise only presentation.
+========================================================= */
+.resident-portal {
+    --resident-bg: #0b1020;
+    --resident-surface: #151d2e;
+    --resident-surface-raised: #1b263a;
+    --resident-border: #2b3850;
+    --resident-text: #f2f5ff;
+    --resident-muted: #aebbd2;
+    --resident-accent: #8b7cf6;
+    --resident-accent-soft: #302b58;
+    background: var(--resident-bg) !important;
+    color: var(--resident-text);
+}
+.resident-portal .main-content { background: var(--resident-bg) !important; }
+.resident-portal .top-navbar {
+    background: var(--resident-surface) !important;
+    border-color: var(--resident-border) !important;
+    color: var(--resident-text) !important;
+}
+.resident-portal .top-navbar,
+.resident-portal .top-navbar * { color: inherit; }
+.resident-portal .top-navbar .sidebar-toggle,
+.resident-portal .top-navbar .notification-btn {
+    color: var(--resident-text) !important;
+    background: var(--resident-surface-raised) !important;
+    border: 1px solid var(--resident-border) !important;
+}
+.resident-portal .page-content { color: var(--resident-text) !important; }
+.resident-portal .page-content h1,
+.resident-portal .page-content h2,
+.resident-portal .page-content h3,
+.resident-portal .page-content h4,
+.resident-portal .page-content h5,
+.resident-portal .page-content h6,
+.resident-portal .page-content strong,
+.resident-portal .page-content b {
+    color: var(--resident-text) !important;
+}
+.resident-portal .page-content p,
+.resident-portal .page-content small,
+.resident-portal .page-content .text-muted,
+.resident-portal .page-content .text-secondary,
+.resident-portal .page-content .form-text {
+    color: var(--resident-muted) !important;
+}
+.resident-portal .page-content label,
+.resident-portal .page-content .form-label,
+.resident-portal .page-content th {
+    color: #c5d0e5 !important;
+}
+.resident-portal .page-content .dashboard-panel,
+.resident-portal .page-content .summary-card,
+.resident-portal .page-content .profile-card,
+.resident-portal .page-content .info-card,
+.resident-portal .page-content .profile-panel,
+.resident-portal .page-content .rent-panel,
+.resident-portal .page-content .my-room-card,
+.resident-portal .page-content .complaint-form-card,
+.resident-portal .page-content .complaint-history-section,
+.resident-portal .page-content .resident-visitor-panel,
+.resident-portal .page-content .notice-detail-card,
+.resident-portal .page-content .accommodation-request-card,
+.resident-portal .page-content .vacate-request-card,
+.resident-portal .page-content .payment-card,
+.resident-portal .page-content .card {
+    background: var(--resident-surface) !important;
+    color: var(--resident-text) !important;
+    border-color: var(--resident-border) !important;
+    box-shadow: 0 10px 28px rgba(0,0,0,.16) !important;
+}
+.resident-portal .page-content [class*="heading"] p,
+.resident-portal .page-content [class*="description"],
+.resident-portal .page-content [class*="muted"],
+.resident-portal .page-content [class*="subtitle"] {
+    color: var(--resident-muted) !important;
+}
+.resident-portal .page-content input:not([type="checkbox"]):not([type="radio"]),
+.resident-portal .page-content select,
+.resident-portal .page-content textarea,
+.resident-portal .page-content .form-control,
+.resident-portal .page-content .form-select {
+    color: #f3f6ff !important;
+    background: #101827 !important;
+    border: 1px solid #35435d !important;
+    border-radius: 9px;
+}
+.resident-portal .page-content input::placeholder,
+.resident-portal .page-content textarea::placeholder {
+    color: #91a0ba !important;
+    opacity: 1;
+}
+.resident-portal .page-content input:focus,
+.resident-portal .page-content select:focus,
+.resident-portal .page-content textarea:focus,
+.resident-portal .page-content .form-control:focus,
+.resident-portal .page-content .form-select:focus {
+    border-color: var(--resident-accent) !important;
+    box-shadow: 0 0 0 3px rgba(139,124,246,.18) !important;
+    outline: none;
+}
+.resident-portal .page-content select option {
+    color: #f3f6ff;
+    background: #101827;
+}
+.resident-portal .page-content table,
+.resident-portal .page-content .table {
+    color: #eaf0ff !important;
+    --bs-table-color: #eaf0ff;
+    --bs-table-bg: transparent;
+    --bs-table-border-color: var(--resident-border);
+    --bs-table-striped-bg: #1a2538;
+    --bs-table-striped-color: #eaf0ff;
+    --bs-table-hover-bg: #202c42;
+    --bs-table-hover-color: #fff;
+}
+.resident-portal .page-content table thead th,
+.resident-portal .page-content .table thead th {
+    color: #cbd6eb !important;
+    background: #1d293d !important;
+    border-color: var(--resident-border) !important;
+}
+.resident-portal .page-content table tbody td,
+.resident-portal .page-content .table tbody td {
+    color: #e3eaf8 !important;
+    border-color: var(--resident-border) !important;
+}
+.resident-portal .page-content hr,
+.resident-portal .page-content .border,
+.resident-portal .page-content [class*="border-bottom"] {
+    border-color: var(--resident-border) !important;
+}
+.resident-portal .page-content .btn-primary,
+.resident-portal .page-content button[type="submit"],
+.resident-portal .page-content .complaint-submit-btn {
+    background: #6d5ce7 !important;
+    border-color: #6d5ce7 !important;
+    color: #fff !important;
+}
+.resident-portal .page-content .btn-primary:hover,
+.resident-portal .page-content button[type="submit"]:hover,
+.resident-portal .page-content .complaint-submit-btn:hover {
+    background: #5948cf !important;
+    border-color: #5948cf !important;
+    color: #fff !important;
+}
+.resident-portal .page-content .btn-outline-secondary,
+.resident-portal .page-content .btn-secondary {
+    color: #d8e0f0 !important;
+    background: #263249 !important;
+    border-color: #42516b !important;
+}
+.resident-portal .page-content .modal-content {
+    background: var(--resident-surface) !important;
+    color: var(--resident-text) !important;
+    border: 1px solid var(--resident-border) !important;
+}
+.resident-portal .page-content .modal-header,
+.resident-portal .page-content .modal-footer {
+    background: var(--resident-surface-raised) !important;
+    border-color: var(--resident-border) !important;
+}
+.resident-portal .page-content .modal-header .btn-close {
+    filter: invert(1) grayscale(1);
+}
+.resident-portal .page-content .alert {
+    border-color: var(--resident-border);
+}
+.resident-portal .page-content .badge,
+.resident-portal .page-content .status-badge {
+    color: #f5f7ff !important;
+}
+.resident-portal .page-content .my-room-building,
+.resident-portal .page-content .my-room-facility,
+.resident-portal .page-content .resident-visitor-count,
+.resident-portal .page-content .resident-visitor-avatar,
+.resident-portal .page-content .notice-list-icon,
+.resident-portal .page-content .complaint-heading-icon,
+.resident-portal .page-content .my-room-empty-icon {
+    background: var(--resident-surface-raised) !important;
+    color: #b8adff !important;
+    border-color: var(--resident-border) !important;
+}
+.resident-portal .page-content .complaints-heading,
+.resident-portal .page-content .resident-visitor-header,
+.resident-portal .page-content .my-room-heading { color: var(--resident-text) !important; }
+.resident-portal .page-content .complaints-heading h2,
+.resident-portal .page-content .resident-visitor-header h1,
+.resident-portal .page-content .my-room-heading h1,
+.resident-portal .page-content .my-room-detail strong,
+.resident-portal .page-content .my-room-building h3,
+.resident-portal .page-content .notice-list-content h5,
+.resident-portal .page-content .resident-visitor-panel-heading h3,
+.resident-portal .page-content .complaint-section-heading h5,
+.resident-portal .page-content .complaint-history-heading h5 {
+    color: var(--resident-text) !important;
+}
+.resident-portal .page-content .my-room-table th,
+.resident-portal .page-content .resident-visitor-table thead th {
+    background: #1d293d !important;
+    color: #cbd6eb !important;
+}
+.resident-portal .page-content .my-room-table td,
+.resident-portal .page-content .resident-visitor-table td {
+    color: #e3eaf8 !important;
+    border-color: var(--resident-border) !important;
+}
+.resident-portal .page-content .notice-list-item,
+.resident-portal .page-content .resident-complaint-card {
+    border-color: var(--resident-border) !important;
+}
+.resident-portal .page-content .notice-list-content h5,
+.resident-portal .page-content .resident-complaint-top h6 {
+    color: var(--resident-text) !important;
+}
+.resident-portal .page-content a:not(.btn):not(.sidebar-menu a):not(.sidebar-bottom a) {
+    color: #b8adff;
+}
+.resident-portal .page-content a:not(.btn):hover {
+    color: #d2cbff;
+}
+@media (max-width: 768px) {
+    .resident-portal .page-content .dashboard-panel,
+    .resident-portal .page-content .profile-panel,
+    .resident-portal .page-content .my-room-card,
+    .resident-portal .page-content .resident-visitor-panel {
+        padding: 18px !important;
+    }
+}
