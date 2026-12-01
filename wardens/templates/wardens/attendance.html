@@ -65,7 +65,7 @@
           <tbody>
           {% for student in students %}
             <tr>
-              <td><div class="att-person"><div class="att-avatar">{{ student.full_name|default:student.username|slice:":1"|upper }}</div><div><div class="att-name">{{ student.full_name|default:student.username }}</div><div class="att-sub">{{ student.category.name }} · {{ student.email }}</div></div></div></td>
+              <td><div class="att-person"><div class="att-avatar">{{ student.full_name|default:student.username|slice:":1"|upper }}</div><div><div class="att-name">{{ student.full_name|default:student.username }}</div><div class="att-sub">{{ student.category.name }} · {% if student.active_allocation %}Room {{ student.active_allocation.bed.room.room_number }} / Bed {{ student.active_allocation.bed.bed_number }}{% else %}No current room allocation{% endif %}<br>{{ student.email }}</div></div></div></td>
               <td><select class="form-select att-status-select" name="attendance_{{ student.id }}" data-attendance-select>
                 <option value="">Not marked</option>
                 <option value="PRESENT" {% if student.attendance_record.status == "PRESENT" %}selected{% endif %}>Present</option>
