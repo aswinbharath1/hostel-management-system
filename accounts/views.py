@@ -66,8 +66,8 @@ def register_view(request):
         gender = request.POST.get('gender', '')
         category_id = request.POST.get('category', '')
 
-        password1 = request.POST.get('password1', '').strip()
-        password2 = request.POST.get('password2', '').strip()
+        password1 = request.POST.get('password1', '')
+        password2 = request.POST.get('password2', '')
 
         if not all([
             full_name, email, phone_number,
@@ -132,7 +132,12 @@ def register_view(request):
                     )
 
 
-                    login(request, user)
+                    
+                    login(
+                        request, 
+                        user, 
+                        backend="django.contrib.auth.backends.ModelBackend"
+                        )
 
                     messages.success(
                         request,
