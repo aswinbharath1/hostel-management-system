@@ -37,3 +37,52 @@ class VacateRequest(models.Model):
 
     def __str__(self):
         return f"Vacate request - {self.allocation.resident} ({self.get_status_display()})"
+
+
+class Attendance(models.Model):
+    class Status(models.TextChoices):
+        PRESENT = 'PRESENT', 'Present'
+        ABSENT = 'ABSENT', 'Absent'
+        LEAVE = 'LEAVE', 'Leave'
+
+    resident = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='attendance_records'
+    )
+    attendance_date = models.DateField()
+    status = models.CharField(max_length=10, choices=Status.choices)
+    marked_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name='marked_attendance_records'
+    )
+    remarks = models.CharField(max_length=250, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-attendance_date', 'resident__full_name']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['resident', 'attendance_date'],
+                name='unique_resident_attendance_per_day'
+            )
+        ]
+
+    def clean(self):
+        super().clean()
+        from django.core.exceptions import ValidationError
+        if self.resident_id:
+            resident = self.resident
+            category_key = (
+                f"{resident.category.slug} {resident.category.name}".lower()
+                if resident.category else ''
+            )
+            if resident.role != 'RESIDENT' or 'student' not in category_key:
+                raise ValidationError({
+                    'resident': 'Attendance is available only for student residents.'
+                })
+
+    def __str__(self):
+        return f'{self.resident} - {self.attendance_date} - {self.get_status_display()}'
