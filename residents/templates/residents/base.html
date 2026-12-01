@@ -98,6 +98,9 @@
             </li>
 
 
+            <!-- Attendance -->
+            <li><a href="{% url 'resident_attendance' %}" class="{% if request.resolver_match.url_name == 'resident_attendance' %}active{% endif %}"><i class="fa-solid fa-calendar-check"></i><span>My Attendance</span></a></li>
+
             <!-- Payments -->
             <li>
                 <a href="{% url 'resident_rent_payments' %}"
