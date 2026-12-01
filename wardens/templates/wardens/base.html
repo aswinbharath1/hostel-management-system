@@ -92,6 +92,7 @@
                     <span>Rooms</span>
                 </a>
             </li>
+            <li><a href="{% url 'warden_attendance' %}" class="{% if request.resolver_match.url_name == 'warden_attendance' %}active{% endif %}"><i class="fa-solid fa-calendar-check"></i><span>Attendance</span></a></li>
             <li class="sidebar-section-label">OPERATIONS</li>
             <li>
                 <a href="{% url 'warden_reports' %}" class="{% if request.resolver_match.url_name == 'warden_reports' %}active{% endif %}">
