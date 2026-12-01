@@ -557,7 +557,7 @@ def resident_attendance(request):
         f"{request.user.category.slug} {request.user.category.name}".lower()
         if request.user.category else ''
     )
-    is_student = 'student' in category_key
+    is_student = bool(request.user.category and request.user.category.attendance_enabled)
     records = Attendance.objects.filter(resident=request.user).order_by('-attendance_date') if is_student else Attendance.objects.none()
     present_count = records.filter(status=Attendance.Status.PRESENT).count()
     absent_count = records.filter(status=Attendance.Status.ABSENT).count()
