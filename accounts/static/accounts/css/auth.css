@@ -853,130 +853,17 @@ body > .alert {
 }
 
 
-/* =========================================================
-   AUTH PAGE FINISHING TOUCHES — HEADER + FORM SIDE
-========================================================= */
-.auth-brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 14px;
-    margin: 0;
-    padding: 0;
-    color: var(--auth-ink);
-}
-.auth-brand:hover { color: var(--auth-purple-dark); }
-.auth-brand .navbar-logo {
-    width: 78px;
-    height: 64px;
-}
-.auth-brand-copy {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    font-size: 12px;
-    line-height: 1.2;
-}
-.auth-brand-copy strong {
-    color: #252b4a;
-    font-size: 17px;
-    font-weight: 800;
-    letter-spacing: -.4px;
-}
-.auth-brand-copy small {
-    color: #818aa2;
-    font-size: 10px;
-    font-weight: 500;
-    letter-spacing: .15px;
-}
-.auth-navbar-note {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    margin-left: auto;
-    padding: 10px 15px;
-    border: 1px solid #e9e7fa;
-    border-radius: 14px;
-    background: rgba(255,255,255,.72);
-    color: #626b87;
-}
-.auth-navbar-note-icon {
-    display: grid;
-    place-items: center;
-    width: 34px;
-    height: 34px;
-    border-radius: 11px;
-    background: #f0edff;
-    color: #6758d6;
-    font-size: 14px;
-}
-.auth-navbar-note > span:last-child {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    font-size: 10px;
-}
-.auth-navbar-note strong {
-    color: #333b5b;
-    font-size: 11px;
-    font-weight: 750;
-}
-.auth-navbar-note small {
-    color: #8b93a9;
-    font-size: 10px;
-}
-#container {
-    background:
-        radial-gradient(ellipse at 12% 8%, rgba(116,101,222,.075), transparent 35%),
-        radial-gradient(ellipse at 90% 92%, rgba(167,154,244,.10), transparent 36%),
-        #fff;
-}
+
+/* FIX: keep sliding authentication forms opaque to prevent bleed-through */
 #container .form-container {
-    background:
-        radial-gradient(circle at 88% 10%, rgba(115,99,220,.055), transparent 28%),
-        linear-gradient(150deg, rgba(249,249,255,.55), rgba(255,255,255,0) 50%);
+    background: #fff;
 }
 #container .form-container form {
-    background: transparent;
+    background: #fff;
 }
-#container .sign-in-container form h1,
-#container .sign-up-container form h1 {
-    letter-spacing: -.8px;
+#container .sign-up-container {
+    background: #fff;
 }
-#container .overlay-panel {
-    background:
-        radial-gradient(circle at 82% 14%, rgba(255,255,255,.06), transparent 34%),
-        radial-gradient(circle at 12% 90%, rgba(255,255,255,.045), transparent 30%);
-}
-#container .overlay-panel::before,
-#container .overlay-panel::after {
-    content: "";
-    position: absolute;
-    pointer-events: none;
-    border-radius: 50%;
-    z-index: 0;
-}
-#container .overlay-panel::before {
-    width: 280px;
-    height: 280px;
-    top: -160px;
-    right: -90px;
-    border: 1px solid rgba(255,255,255,.12);
-    box-shadow: 0 0 0 24px rgba(255,255,255,.025), 0 0 0 48px rgba(255,255,255,.02);
-}
-#container .overlay-panel::after {
-    width: 150px;
-    height: 150px;
-    left: -78px;
-    bottom: -75px;
-    border: 1px solid rgba(255,255,255,.11);
-    background: rgba(255,255,255,.035);
-}
-#container .overlay-panel > * { z-index: 1; }
-@media (max-width: 576px) {
-    .auth-brand { gap: 8px; }
-    .auth-brand .navbar-logo { width: 58px; height: 52px; }
-    .auth-brand-copy strong { font-size: 14px; }
-    .auth-brand-copy small { font-size: 9px; }
-    .auth-navbar-note { padding: 7px; gap: 0; border-radius: 12px; }
-    .auth-navbar-note > span:last-child { display: none; }
+#container .sign-up-container form {
+    background: #fff;
 }
