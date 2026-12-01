@@ -1,3 +1,4 @@
+from django import forms
 from django.contrib.auth.forms import PasswordChangeForm, SetPasswordForm
 from django.utils.translation import gettext_lazy as _
 
@@ -8,25 +9,21 @@ PASSWORD_HELP_TEXT = _(
 )
 
 
-class HostelMatePasswordChangeForm(PasswordChangeForm):
-    new_password1 = PasswordChangeForm.base_fields["new_password1"].__class__(
-        label=_("New password"),
-        help_text=PASSWORD_HELP_TEXT,
-        strip=False,
-        max_length=15,
-        widget=PasswordChangeForm.base_fields["new_password1"].widget.__class__(
-            attrs={"autocomplete": "new-password", "maxlength": "15"}
-        ),
-    )
+class PasswordPolicyFormMixin:
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        field = self.fields["new_password1"]
+        field.max_length = 15
+        field.help_text = PASSWORD_HELP_TEXT
+        field.widget.attrs.update({
+            "maxlength": "15",
+            "autocomplete": "new-password",
+        })
 
 
-class HostelMateSetPasswordForm(SetPasswordForm):
-    new_password1 = SetPasswordForm.base_fields["new_password1"].__class__(
-        label=_("New password"),
-        help_text=PASSWORD_HELP_TEXT,
-        strip=False,
-        max_length=15,
-        widget=SetPasswordForm.base_fields["new_password1"].widget.__class__(
-            attrs={"autocomplete": "new-password", "maxlength": "15"}
-        ),
-    )
+class HostelMatePasswordChangeForm(PasswordPolicyFormMixin, PasswordChangeForm):
+    pass
+
+
+class HostelMateSetPasswordForm(PasswordPolicyFormMixin, SetPasswordForm):
+    pass
