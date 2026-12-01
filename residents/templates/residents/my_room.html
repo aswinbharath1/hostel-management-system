@@ -77,6 +77,18 @@
                 <strong>{{ allocation.allocated_on|date:"d M Y" }}</strong>
             </div>
 
+            {% if stay_reservation %}
+            <div class="my-room-detail">
+                <span>Scheduled Check-in</span>
+                <strong>{{ stay_reservation.check_in_date|date:"d M Y" }}</strong>
+            </div>
+
+            <div class="my-room-detail">
+                <span>Expected Check-out</span>
+                <strong>{{ stay_reservation.expected_check_out|date:"d M Y" }}</strong>
+            </div>
+            {% endif %}
+
         </div>
 
         <div class="my-room-occupancy">
