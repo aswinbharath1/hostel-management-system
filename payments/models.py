@@ -241,5 +241,14 @@ class OnlinePaymentOrder(models.Model):
 
     created_at = models.DateTimeField(auto_now_add=True)
 
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['fee'],
+                condition=models.Q(status='CREATED'),
+                name='unique_created_online_order_per_fee'
+            )
+        ]
+
     def __str__(self):
         return f"{self.fee} - {self.razorpay_order_id}"
