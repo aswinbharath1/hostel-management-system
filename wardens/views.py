@@ -1217,8 +1217,8 @@ def attendance_register(request):
                 messages.success(request, f'Attendance saved for {saved_count} student(s) on {selected_date:%d %b %Y}.')
             else:
                 messages.warning(request, 'Choose an attendance status for at least one student.')
-        except IntegrityError:
-            messages.error(request, 'Attendance could not be saved due to a conflicting update. Please retry.')
+        except (IntegrityError, ValidationError):
+            messages.error(request, 'Attendance could not be saved. Check the selected date and attendance values, then retry.')
         return redirect(f"{reverse('warden_attendance')}?date={selected_date.isoformat()}")
 
     active_allocations = Allocation.objects.filter(
