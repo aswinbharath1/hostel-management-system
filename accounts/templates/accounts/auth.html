@@ -39,13 +39,23 @@
 
         <div class="container-fluid">
 
-            <a class="navbar-brand" href="{% if user.is_authenticated %}{% if user.role == 'ADMIN' %}{% url 'admin:index' %}{% elif user.role == 'WARDEN' %}{% url 'warden_dashboard' %}{% else %}{% url 'resident_dashboard' %}{% endif %}{% else %}{% url 'auth' %}{% endif %}">
+            <a class="navbar-brand auth-brand" href="{% if user.is_authenticated %}{% if user.role == 'ADMIN' %}{% url 'admin:index' %}{% elif user.role == 'WARDEN' %}{% url 'warden_dashboard' %}{% else %}{% url 'resident_dashboard' %}{% endif %}{% else %}{% url 'auth' %}{% endif %}">
 
                 <img src="{% static 'accounts/images/hostel_mate.png' %}"
                      alt="HostelMate"
                      class="navbar-logo">
 
+                <span class="auth-brand-copy">
+                    <strong>HostelMate</strong>
+                    <small>Your space. Your community.</small>
+                </span>
+
             </a>
+
+            <div class="auth-navbar-note">
+                <span class="auth-navbar-note-icon"><i class="fa-solid fa-shield-halved"></i></span>
+                <span><strong>One connected community</strong><small>For every resident category</small></span>
+            </div>
 
         </div>
 
@@ -338,10 +348,10 @@
 
                     <span class="overlay-kicker"><i class="fa-solid fa-shapes"></i> HOSTELMATE COMMUNITY</span>
 
-                    <h1>Welcome Back</h1>
+                    <h1>Already with us?</h1>
 
                     <p>
-                        Your hostel community is right where you left it.
+                        Welcome back to your community.
                         Sign in to continue with HostelMate.
                     </p>
 
