@@ -133,6 +133,10 @@
         </ul>
 
         <div class="sidebar-bottom">
+            <a href="{% url 'password_change' %}" class="logout-btn" style="text-decoration:none;margin-bottom:10px;">
+                <i class="fa-solid fa-key"></i>
+                <span>Change Password</span>
+            </a>
             <form action="{% url 'logout_view' %}" method="POST">
                 {% csrf_token %}
                 <button type="submit" class="logout-btn">
