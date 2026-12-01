@@ -851,6 +851,19 @@ def record_payment(request, fee_id):
                 if payment_method not in allowed_payment_methods:
                     raise ValueError('Select a valid payment method.')
 
+                if transaction_ref and Payment.objects.filter(
+                    transaction_ref=transaction_ref
+                ).exists():
+                    raise ValueError('This transaction reference has already been recorded.')
+
+                if OnlinePaymentOrder.objects.filter(
+                    fee=fee,
+                    status=OnlinePaymentOrder.Status.CREATED
+                ).exists():
+                    raise ValueError(
+                        'This fee has a pending online payment order. Ask the resident to complete it before recording another payment.'
+                    )
+
                 Payment.objects.create(
                     fee=fee,
                     amount=amount,
