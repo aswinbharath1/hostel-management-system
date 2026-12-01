@@ -867,3 +867,36 @@ body > .alert {
 #container .sign-up-container form {
     background: #fff;
 }
+
+
+/* =========================================================
+   HOSTELMATE — QUICK PAGE ENTRANCE
+   Keeps the existing sign-in/sign-up slider untouched.
+========================================================= */
+@keyframes hostelMateNavbarEnter {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+@keyframes hostelMateCardEnter {
+    from {
+        opacity: 0;
+        translate: 0 14px;
+    }
+    to {
+        opacity: 1;
+        translate: 0 0;
+    }
+}
+body > .navbar {
+    animation: hostelMateNavbarEnter .45s ease-out both;
+}
+#container {
+    animation: hostelMateCardEnter .55s cubic-bezier(.2,.7,.25,1) .05s both;
+}
+@media (prefers-reduced-motion: reduce) {
+    body > .navbar,
+    #container {
+        animation: none !important;
+        translate: none !important;
+    }
+}
