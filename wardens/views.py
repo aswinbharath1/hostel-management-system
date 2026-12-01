@@ -1190,6 +1190,7 @@ def attendance_register(request):
         if request.method == 'POST':
             return redirect(f"{reverse('warden_attendance')}?date={today.isoformat()}")
 
+    search_query = (request.POST.get('search') if request.method == 'POST' else request.GET.get('search', '')).strip()
     students = User.objects.filter(
         role=User.Role.RESIDENT,
         is_active=True
@@ -1197,6 +1198,13 @@ def attendance_register(request):
         Q(category__slug__icontains='student') |
         Q(category__name__icontains='student')
     ).select_related('category').order_by('full_name', 'username')
+
+    if search_query:
+        students = students.filter(
+            Q(full_name__icontains=search_query) |
+            Q(username__icontains=search_query) |
+            Q(email__icontains=search_query)
+        )
 
     if request.method == 'POST':
         valid_statuses = dict(Attendance.Status.choices)
@@ -1241,6 +1249,7 @@ def attendance_register(request):
     }
     context = {
         'students': students,
+        'search_query': search_query,
         'selected_date': selected_date,
         'today': timezone.localdate(),
         'status_counts': status_counts,
