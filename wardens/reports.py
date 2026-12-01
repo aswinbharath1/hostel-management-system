@@ -200,9 +200,9 @@ def warden_reports(request):
     if getattr(request.user, "role", None) != "WARDEN":
         return HttpResponse("Forbidden", status=403)
 
-    kind = request.GET.get("type", "occupancy")
+    kind = request.GET.get("type", "")
     if kind not in dict(REPORT_CHOICES):
-        kind = "occupancy"
+        kind = ""
     start = _valid_date(request.GET.get("from"))
     end = _valid_date(request.GET.get("to"))
     if start and end and start > end:
@@ -211,9 +211,9 @@ def warden_reports(request):
     category_id = request.GET.get("category") or None
     status = request.GET.get("status", "").strip()
 
-    headers, all_rows = _report_rows(kind, start, end, building_id, category_id, status)
+    headers, all_rows = _report_rows(kind, start, end, building_id, category_id, status) if kind else ([], [])
     export = request.GET.get("export", "").lower()
-    title = dict(REPORT_CHOICES)[kind]
+    title = dict(REPORT_CHOICES).get(kind, "Report")
 
     if export == "csv":
         response = HttpResponse(content_type="text/csv; charset=utf-8")
@@ -259,6 +259,8 @@ def warden_reports(request):
     return render(request, "wardens/reports.html", {
         "report_choices": REPORT_CHOICES,
         "selected_type": kind,
+        "selected_label": title,
+        "generated_at": timezone.localtime(),
         "start_date": start.isoformat() if start else "",
         "end_date": end.isoformat() if end else "",
         "selected_building": building_id or "",
