@@ -1221,6 +1221,11 @@ def attendance_register(request):
             messages.error(request, 'Attendance could not be saved due to a conflicting update. Please retry.')
         return redirect(f"{reverse('warden_attendance')}?date={selected_date.isoformat()}")
 
+    active_allocations = Allocation.objects.filter(
+        is_active=True,
+        resident__in=students
+    ).select_related('bed', 'bed__room', 'bed__room__floor', 'bed__room__floor__building')
+    allocation_by_resident = {allocation.resident_id: allocation for allocation in active_allocations}
     records = Attendance.objects.filter(
         attendance_date=selected_date,
         resident__in=students
@@ -1228,6 +1233,7 @@ def attendance_register(request):
     attendance_by_resident = {record.resident_id: record for record in records}
     for student in students:
         student.attendance_record = attendance_by_resident.get(student.id)
+        student.active_allocation = allocation_by_resident.get(student.id)
 
     status_counts = {
         status: records.filter(status=status).count()
