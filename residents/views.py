@@ -212,6 +212,14 @@ def resident_dashboard(request):
         },
     ]
 
+    if 'student' in category_key:
+        quick_actions.insert(1, {
+            'label': 'My Attendance',
+            'description': 'View your attendance record',
+            'url': reverse('resident_attendance'),
+            'icon': 'fa-calendar-check',
+        })
+
     context = {
         'active_allocation': active_allocation,
         'pending_rent': pending_rent,
