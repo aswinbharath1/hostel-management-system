@@ -1232,6 +1232,7 @@ def attendance_register(request):
     context = {
         'students': students,
         'selected_date': selected_date,
+        'today': timezone.localdate(),
         'status_counts': status_counts,
         'marked_count': records.count(),
         'student_count': students.count(),
