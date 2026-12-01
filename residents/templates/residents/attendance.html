@@ -25,7 +25,7 @@
 <div class="container-fluid px-0 my-att-page">
   <div class="myatt-hero mb-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 position-relative" style="z-index:1">
-      <div><div class="small text-uppercase fw-bold mb-2" style="letter-spacing:.12em;color:#c7d0f8">Resident portal / student services</div><h1 class="h3 fw-bold mb-2">My Attendance</h1><p class="mb-0">A personal view of your attendance record at HostelMate.</p></div>
+      <div><div class="small text-uppercase fw-bold mb-2" style="letter-spacing:.12em;color:#c7d0f8">Resident portal / attendance</div><h1 class="h3 fw-bold mb-2">My Attendance</h1><p class="mb-0">A personal view of your attendance record at HostelMate.</p></div>
       <div class="d-flex align-items-center gap-3"><div class="myatt-rate" style="--attendance-rate:{{ attendance_percent }}%"><span>{{ attendance_percent }}%</span></div><div><div class="small" style="color:#cbd3e7">Attendance rate</div><div class="fw-bold fs-5">Your progress</div></div></div>
     </div>
   </div>
@@ -45,7 +45,7 @@
     </tbody></table></div>
   </section>
   {% else %}
-  <section class="myatt-panel p-5 text-center"><div class="mb-3 text-primary"><i class="fa-solid fa-user-graduate fa-3x"></i></div><h2 class="h5 fw-bold">Attendance is for student residents</h2><p class="text-muted mb-0">Your resident category does not currently have attendance enabled.</p></section>
+  <section class="myatt-panel p-5 text-center"><div class="mb-3 text-primary"><i class="fa-solid fa-user-graduate fa-3x"></i></div><h2 class="h5 fw-bold">Attendance is not enabled</h2><p class="text-muted mb-0">Your resident category does not currently have attendance enabled.</p></section>
   {% endif %}
 </div>
 {% endblock %}
