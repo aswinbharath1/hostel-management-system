@@ -1,5 +1,6 @@
 from django.db import models
 from django.conf import settings
+from django.utils import timezone
 
 
 
@@ -73,6 +74,7 @@ class Attendance(models.Model):
     def clean(self):
         super().clean()
         from django.core.exceptions import ValidationError
+
         if self.resident_id:
             resident = self.resident
             category_key = (
@@ -83,6 +85,20 @@ class Attendance(models.Model):
                 raise ValidationError({
                     'resident': 'Attendance is available only for student residents.'
                 })
+
+        if self.attendance_date and self.attendance_date > timezone.localdate():
+            raise ValidationError({
+                'attendance_date': 'Attendance cannot be recorded for a future date.'
+            })
+
+        if self.marked_by_id and self.marked_by.role != 'WARDEN':
+            raise ValidationError({
+                'marked_by': 'Attendance must be recorded by a Warden.'
+            })
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return f'{self.resident} - {self.attendance_date} - {self.get_status_display()}'
