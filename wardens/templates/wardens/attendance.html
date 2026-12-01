@@ -46,7 +46,7 @@
     </div>
     <div class="att-toolbar">
       <form method="get" class="d-flex flex-wrap align-items-end gap-2">
-        <div><label class="form-label small fw-semibold mb-1" for="attendanceDate">Attendance date</label><input type="date" class="form-control" id="attendanceDate" name="date" value="{{ selected_date|date:'Y-m-d' }}" max="{{ selected_date|date:'Y-m-d' }}"></div>
+        <div><label class="form-label small fw-semibold mb-1" for="attendanceDate">Attendance date</label><input type="date" class="form-control" id="attendanceDate" name="date" value="{{ selected_date|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}"></div>
         <button class="btn btn-outline-primary" type="submit"><i class="fa-solid fa-calendar-day me-2"></i>Load date</button>
         <div class="ms-md-auto d-flex flex-wrap gap-2 align-items-center">
           <span class="small text-muted fw-semibold">Quick mark:</span>
