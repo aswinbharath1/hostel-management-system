@@ -1012,6 +1012,7 @@ def verify_razorpay_payment(request):
         return redirect('resident_dashboard')
 
     client = get_razorpay_client()
+    fee_id = None
 
     try:
         with transaction.atomic():
