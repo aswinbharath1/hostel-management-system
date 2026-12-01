@@ -47,7 +47,8 @@
     <div class="att-toolbar">
       <form method="get" class="d-flex flex-wrap align-items-end gap-2">
         <div><label class="form-label small fw-semibold mb-1" for="attendanceDate">Attendance date</label><input type="date" class="form-control" id="attendanceDate" name="date" value="{{ selected_date|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}"></div>
-        <button class="btn btn-outline-primary" type="submit"><i class="fa-solid fa-calendar-day me-2"></i>Load date</button>
+        <div><label class="form-label small fw-semibold mb-1" for="studentSearch">Find student</label><input type="search" class="form-control" id="studentSearch" name="search" value="{{ search_query }}" placeholder="Name, username or email"></div>
+        <button class="btn btn-outline-primary" type="submit"><i class="fa-solid fa-filter me-2"></i>Apply</button>
         <div class="ms-md-auto d-flex flex-wrap gap-2 align-items-center">
           <span class="small text-muted fw-semibold">Quick mark:</span>
           <button class="btn btn-sm btn-outline-success" type="button" data-fill-status="PRESENT">All present</button>
@@ -59,6 +60,7 @@
     <form method="post" id="attendanceForm">
       {% csrf_token %}
       <input type="hidden" name="attendance_date" value="{{ selected_date|date:'Y-m-d' }}">
+      <input type="hidden" name="search" value="{{ search_query }}">
       <div class="table-responsive">
         <table class="table att-table">
           <thead><tr><th style="width:55%">Student resident</th><th>Attendance status</th></tr></thead>
