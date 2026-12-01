@@ -4395,3 +4395,95 @@ button {
         padding: 18px !important;
     }
 }
+
+
+/* Final pass: cover legacy page-specific cards/forms that used
+   hard-coded light backgrounds and low-contrast text colours. */
+.resident-portal .page-content [class*="card"] {
+    background-color: var(--resident-surface) !important;
+    color: var(--resident-text) !important;
+    border-color: var(--resident-border) !important;
+}
+.resident-portal .page-content .request-form,
+.resident-portal .page-content .request-form-container,
+.resident-portal .page-content .request-card,
+.resident-portal .page-content .request-section,
+.resident-portal .page-content .accommodation-request-form,
+.resident-portal .page-content .accommodation-request-container,
+.resident-portal .page-content .accommodation-form,
+.resident-portal .page-content .accommodation-form-section,
+.resident-portal .page-content .vacate-form,
+.resident-portal .page-content .vacate-form-section,
+.resident-portal .page-content .payment-form-card {
+    background: var(--resident-surface) !important;
+    color: var(--resident-text) !important;
+    border-color: var(--resident-border) !important;
+}
+.resident-portal .page-content .request-form *,
+.resident-portal .page-content .request-form-container *,
+.resident-portal .page-content .request-card *,
+.resident-portal .page-content .request-section *,
+.resident-portal .page-content .accommodation-request-form *,
+.resident-portal .page-content .accommodation-request-container *,
+.resident-portal .page-content .accommodation-form *,
+.resident-portal .page-content .accommodation-form-section *,
+.resident-portal .page-content .vacate-form *,
+.resident-portal .page-content .vacate-form-section *,
+.resident-portal .page-content .payment-form-card * {
+    border-color: var(--resident-border);
+}
+.resident-portal .page-content .request-form label,
+.resident-portal .page-content .request-form-container label,
+.resident-portal .page-content .request-card label,
+.resident-portal .page-content .request-section label,
+.resident-portal .page-content .accommodation-request-form label,
+.resident-portal .page-content .accommodation-request-container label,
+.resident-portal .page-content .accommodation-form label,
+.resident-portal .page-content .vacate-form label {
+    color: #c5d0e5 !important;
+}
+.resident-portal .page-content .request-form h1,
+.resident-portal .page-content .request-form h2,
+.resident-portal .page-content .request-form h3,
+.resident-portal .page-content .request-form h4,
+.resident-portal .page-content .request-form h5,
+.resident-portal .page-content .request-form-container h1,
+.resident-portal .page-content .request-form-container h2,
+.resident-portal .page-content .request-form-container h3,
+.resident-portal .page-content .request-form-container h4,
+.resident-portal .page-content .request-form-container h5,
+.resident-portal .page-content .accommodation-request-form h1,
+.resident-portal .page-content .accommodation-request-form h2,
+.resident-portal .page-content .accommodation-request-form h3,
+.resident-portal .page-content .accommodation-request-form h4,
+.resident-portal .page-content .accommodation-request-form h5 {
+    color: var(--resident-text) !important;
+}
+.resident-portal .page-content .form-check-label,
+.resident-portal .page-content .form-check,
+.resident-portal .page-content .input-group-text {
+    color: #dce5f5 !important;
+}
+.resident-portal .page-content .form-check-input {
+    background-color: #101827;
+    border-color: #53617a;
+}
+.resident-portal .page-content .form-check-input:checked {
+    background-color: #6d5ce7;
+    border-color: #6d5ce7;
+}
+.resident-portal .page-content .text-dark,
+.resident-portal .page-content .text-body,
+.resident-portal .page-content [style*="color: #272"],
+.resident-portal .page-content [style*="color:#272"],
+.resident-portal .page-content [style*="color: #303"],
+.resident-portal .page-content [style*="color:#303"] {
+    color: #eaf0ff !important;
+}
+.resident-portal .page-content .bg-white,
+.resident-portal .page-content [style*="background: white"],
+.resident-portal .page-content [style*="background-color: white"],
+.resident-portal .page-content [style*="background: #fff"],
+.resident-portal .page-content [style*="background-color: #fff"] {
+    background-color: var(--resident-surface) !important;
+}
