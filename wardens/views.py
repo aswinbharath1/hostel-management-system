@@ -904,53 +904,73 @@ def create_payment_order(request, fee_id):
 
     if request.method == 'POST':
         try:
-            payment_type = request.POST.get('payment_type')
-
-            if fee.balance <= 0:
-                raise ValueError('This rent bill is already paid.')
-
-            if payment_type == 'FULL':
-                amount = fee.balance
-
-            elif payment_type == 'PARTIAL':
-                amount = Decimal(request.POST.get('amount', '0'))
-
-            else:
-                raise ValueError('Select a valid payment type.')
-
-            amount = amount.quantize(Decimal('0.01'))
-
-            if amount <= 0:
-                raise ValueError('Enter a valid payment amount.')
-
-            if amount > fee.balance:
-                raise ValueError(
-                    'Payment cannot exceed the outstanding balance.'
+            with transaction.atomic():
+                # Serialize order creation for this fee. This prevents concurrent
+                # requests from creating multiple payable gateway orders.
+                fee = get_object_or_404(
+                    Fee.objects.select_for_update().select_related('allocation__resident'),
+                    id=fee_id,
+                    allocation__resident=request.user
                 )
 
-            order = create_razorpay_order(amount, fee.id)
+                if fee.balance <= 0:
+                    raise ValueError('This rent bill is already paid.')
 
-            OnlinePaymentOrder.objects.create(
-                fee=fee,
-                amount=amount,
-                razorpay_order_id=order['id']
-            )
+                active_order = OnlinePaymentOrder.objects.select_for_update().filter(
+                    fee=fee,
+                    status=OnlinePaymentOrder.Status.CREATED
+                ).first()
 
-            context = {
-                'fee': fee,
-                'order_id': order['id'],
-                'amount': amount,
-                'order_amount': order['amount'],
-                'key_id': settings.RAZORPAY_KEY_ID,
-            }
-            return render(
-                request,
-                'residents/payment_checkout.html',
-                context
-            )
+                if active_order:
+                    # Reuse the pending order rather than allowing multiple
+                    # payments against the same outstanding balance.
+                    order_id = active_order.razorpay_order_id
+                    amount = active_order.amount
+                    order_amount = int(amount * 100)
+                else:
+                    payment_type = request.POST.get('payment_type')
 
-        except (ValueError, InvalidOperation) as error:
-            messages.error(request, str(error))
+                    if payment_type == 'FULL':
+                        amount = fee.balance
+                    elif payment_type == 'PARTIAL':
+                        amount = Decimal(request.POST.get('amount', '0'))
+                    else:
+                        raise ValueError('Select a valid payment type.')
+
+                    amount = amount.quantize(Decimal('0.01'))
+
+                    if amount <= 0:
+                        raise ValueError('Enter a valid payment amount.')
+
+                    if amount > fee.balance:
+                        raise ValueError(
+                            'Payment cannot exceed the outstanding balance.'
+                        )
+
+                    gateway_order = create_razorpay_order(amount, fee.id)
+                    OnlinePaymentOrder.objects.create(
+                        fee=fee,
+                        amount=amount,
+                        razorpay_order_id=gateway_order['id']
+                    )
+                    order_id = gateway_order['id']
+                    order_amount = gateway_order['amount']
+
+                context = {
+                    'fee': fee,
+                    'order_id': order_id,
+                    'amount': amount,
+                    'order_amount': order_amount,
+                    'key_id': settings.RAZORPAY_KEY_ID,
+                }
+                return render(
+                    request,
+                    'residents/payment_checkout.html',
+                    context
+                )
+
+        except (ValueError, InvalidOperation, IntegrityError) as error:
+            messages.error(request, str(error) or 'Unable to create a payment order. Please retry.')
 
     return render(
         request,
