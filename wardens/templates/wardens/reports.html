@@ -1,26 +1,136 @@
 {% extends "wardens/base.html" %}
 {% block title %}Reports | HostelMate Warden{% endblock %}
 {% block content %}
-<div class="container-fluid px-0">
-  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
-    <div><h1 class="h3 mb-1">Reports</h1><p class="text-muted mb-0">Generate operational reports and export filtered results.</p></div>
-    <span class="badge text-bg-light border">{{ total_rows }} records</span>
+<style>
+  .reports-page{--report-accent:#5968d6;--report-ink:#202943;--report-muted:#77819a}
+  .reports-hero{background:linear-gradient(120deg,#202b4d 0%,#394b7c 100%);border-radius:18px;padding:26px 28px;color:#fff;position:relative;overflow:hidden}
+  .reports-hero:after{content:"";position:absolute;width:210px;height:210px;border:30px solid rgba(255,255,255,.06);border-radius:50%;right:-48px;top:-78px}
+  .reports-hero p{color:rgba(255,255,255,.72)}
+  .report-type-card{display:block;height:100%;padding:18px;border:1px solid #e7eaf2;border-radius:14px;background:#fff;color:inherit;text-decoration:none;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+  .report-type-card:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(31,45,80,.09);border-color:#c7cdf8;color:inherit}
+  .report-type-card.active{border:1.5px solid var(--report-accent);box-shadow:0 0 0 3px rgba(89,104,214,.10);background:#fbfbff}
+  .report-type-icon{width:42px;height:42px;border-radius:12px;background:#eef0ff;color:var(--report-accent);display:grid;place-items:center;font-size:18px;margin-bottom:14px}
+  .report-type-card .report-card-title{font-weight:700;color:var(--report-ink);margin-bottom:5px}
+  .report-type-card .report-card-desc{font-size:.82rem;line-height:1.45;color:var(--report-muted);margin:0}
+  .report-panel{border:1px solid #e9ecf3;border-radius:16px;background:#fff;box-shadow:0 5px 18px rgba(32,41,67,.035)}
+  .report-panel-heading{padding:20px 22px;border-bottom:1px solid #eef0f5}
+  .report-filter-body{padding:22px}
+  .report-kpi{border:1px solid #e9ecf3;border-radius:14px;padding:17px 19px;background:#fff}
+  .report-kpi-label{font-size:.78rem;color:var(--report-muted);font-weight:600;margin-bottom:8px}
+  .report-kpi-value{font-size:1.45rem;font-weight:750;color:var(--report-ink);line-height:1.2}
+  .report-table-wrap{border-radius:0 0 16px 16px;overflow:auto}
+  .report-table{margin:0;min-width:700px}
+  .report-table thead th{background:#f5f7fb;color:#6e7892;text-transform:uppercase;font-size:.7rem;letter-spacing:.055em;font-weight:750;padding:15px 18px;border-bottom:1px solid #e8ebf2;white-space:nowrap}
+  .report-table tbody td{padding:15px 18px;color:#47516b;font-size:.84rem;border-color:#eff1f6;vertical-align:middle}
+  .report-table tbody tr:nth-child(even){background:#fbfcfe}
+  .report-table tbody tr:hover{background:#f5f7ff}
+  .report-status{display:inline-block;border-radius:999px;padding:5px 10px;font-size:.72rem;font-weight:700;white-space:nowrap;background:#eef1f7;color:#68738d}
+  .report-status.resolved,.report-status.paid,.report-status.active,.report-status.approved{background:#e7f7ef;color:#218257}
+  .report-status.pending,.report-status.sent,.report-status.reviewing{background:#fff4dc;color:#a36c0b}
+  .report-status.rejected,.report-status.overdue,.report-status.vacated{background:#ffebeb;color:#ba4c4c}
+  .report-status.in-progress,.report-status.partially-paid{background:#eaf1ff;color:#4568b5}
+  @media(max-width:767px){.reports-hero{padding:22px}.report-filter-body{padding:16px}.report-panel-heading{padding:17px}}
+</style>
+<div class="container-fluid px-0 reports-page">
+  <div class="reports-hero mb-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 position-relative" style="z-index:1">
+      <div><div class="small text-uppercase fw-bold mb-2" style="letter-spacing:.12em;color:#c7d0f8">Warden workspace / insights</div>
+        <h1 class="h3 fw-bold mb-2">Reports & exports</h1><p class="mb-0">Choose a report template, refine the results and export a polished copy.</p></div>
+      <div class="text-end"><div class="small mb-1" style="color:rgba(255,255,255,.7)">Current report</div><div class="fs-5 fw-semibold">{{ selected_label|default:"Choose a template" }}</div></div>
+    </div>
   </div>
-  <div class="card border-0 shadow-sm mb-4"><div class="card-body">
-    <form method="get" class="row g-3 align-items-end">
-      <div class="col-12 col-md-4"><label class="form-label" for="reportType">Report type</label><select class="form-select" id="reportType" name="type">{% for value,label in report_choices %}<option value="{{ value }}" {% if selected_type == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
-      <div class="col-6 col-md-2"><label class="form-label" for="fromDate">From</label><input class="form-control" type="date" id="fromDate" name="from" value="{{ start_date }}"></div>
-      <div class="col-6 col-md-2"><label class="form-label" for="toDate">To</label><input class="form-control" type="date" id="toDate" name="to" value="{{ end_date }}"></div>
-      <div class="col-12 col-md-2"><label class="form-label" for="building">Block</label><select class="form-select" id="building" name="building"><option value="">All blocks</option>{% for building in buildings %}<option value="{{ building.id }}" {% if selected_building|stringformat:"s" == building.id|stringformat:"s" %}selected{% endif %}>{{ building.name }}</option>{% endfor %}</select></div>
-      <div class="col-12 col-md-2"><label class="form-label" for="category">Resident category</label><select class="form-select" id="category" name="category"><option value="">All categories</option>{% for category in categories %}<option value="{{ category.id }}" {% if selected_category|stringformat:"s" == category.id|stringformat:"s" %}selected{% endif %}>{{ category.name }}</option>{% endfor %}</select></div>
-      <div class="col-12 col-md-3"><label class="form-label" for="status">Status (if applicable)</label><input class="form-control" id="status" name="status" value="{{ selected_status }}" placeholder="e.g. PAID, PENDING, ACTIVE, IN"></div>
-      <div class="col-12 col-md-9 d-flex flex-wrap gap-2"><button class="btn btn-primary" type="submit">Generate report</button><button class="btn btn-outline-secondary" type="submit" name="export" value="csv">Download CSV</button><button class="btn btn-outline-secondary" type="submit" name="export" value="pdf">Download PDF</button><a class="btn btn-link" href="{% url 'warden_reports' %}">Reset</a></div>
-    </form>
-  </div></div>
-  <div class="card border-0 shadow-sm"><div class="card-header bg-white py-3"><strong>Report preview</strong><span class="text-muted small ms-2">Showing up to 250 rows</span></div>
-    <div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead class="table-light"><tr>{% for header in headers %}<th scope="col">{{ header }}</th>{% endfor %}</tr></thead><tbody>
-    {% for row in rows %}<tr>{% for cell in row %}<td>{{ cell|default:"—" }}</td>{% endfor %}</tr>{% empty %}<tr><td colspan="{{ headers|length }}" class="text-center text-muted py-5">No records match these filters.</td></tr>{% endfor %}
-    </tbody></table></div>
+
+  <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+    <div><h2 class="h5 fw-bold mb-1">Choose report type</h2><p class="text-muted small mb-0">Each template includes its own standard columns.</p></div>
+    {% if selected_type %}<span class="badge rounded-pill text-bg-light border px-3 py-2">{{ total_rows }} matching records</span>{% endif %}
   </div>
+  <div class="row g-3 mb-4">
+    {% for value,label in report_choices %}
+    <div class="col-12 col-sm-6 col-xl-3">
+      <a class="report-type-card {% if selected_type == value %}active{% endif %}" href="?type={{ value }}" aria-current="{% if selected_type == value %}page{% endif %}">
+        <div class="report-type-icon">
+          {% if value == "occupancy" %}<i class="fa-solid fa-building-circle-check"></i>
+          {% elif value == "resident_category" %}<i class="fa-solid fa-users"></i>
+          {% elif value == "booking" %}<i class="fa-solid fa-calendar-check"></i>
+          {% elif value == "payment" %}<i class="fa-solid fa-wallet"></i>
+          {% elif value == "complaint" %}<i class="fa-solid fa-clipboard-list"></i>
+          {% elif value == "visitor" %}<i class="fa-solid fa-user-group"></i>
+          {% else %}<i class="fa-solid fa-bed"></i>{% endif %}
+        </div>
+        <div class="report-card-title">{{ label }}</div>
+        <p class="report-card-desc">
+          {% if value == "occupancy" %}Capacity, beds, occupancy and availability by block.
+          {% elif value == "resident_category" %}Resident count grouped by resident category.
+          {% elif value == "booking" %}Accommodation requests, dates and booking status.
+          {% elif value == "payment" %}Payment records, fee totals and outstanding balance.
+          {% elif value == "complaint" %}Facility issues, status and resolution timeline.
+          {% elif value == "visitor" %}Visitor log with check-in and check-out details.
+          {% else %}Resident, block, room, bed and allocation history.{% endif %}
+        </p>
+        <div class="d-flex justify-content-between align-items-center mt-3 small fw-semibold" style="color:var(--report-accent)">
+          <span>{% if selected_type == value %}Selected template{% else %}Use template{% endif %}</span><i class="fa-solid fa-arrow-right"></i>
+        </div>
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% if selected_type %}
+  <section class="report-panel mb-4">
+    <div class="report-panel-heading d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div><div class="small text-uppercase fw-bold text-muted mb-1" style="letter-spacing:.08em">Report settings</div><h2 class="h5 fw-bold mb-0">{{ selected_label }} report</h2></div>
+      <a href="{% url 'warden_reports' %}" class="btn btn-sm btn-outline-secondary"><i class="fa-solid fa-grid-2 me-2"></i>Choose another</a>
+    </div>
+    <div class="report-filter-body">
+      <form method="get" class="row g-3 align-items-end">
+        <input type="hidden" name="type" value="{{ selected_type }}">
+        <div class="col-12 col-md-6 col-xl-3"><label class="form-label fw-semibold small" for="fromDate">From date</label><input class="form-control" type="date" id="fromDate" name="from" value="{{ start_date }}"></div>
+        <div class="col-12 col-md-6 col-xl-3"><label class="form-label fw-semibold small" for="toDate">To date</label><input class="form-control" type="date" id="toDate" name="to" value="{{ end_date }}"></div>
+        <div class="col-12 col-md-6 col-xl-3"><label class="form-label fw-semibold small" for="building">Block</label><select class="form-select" id="building" name="building"><option value="">All blocks</option>{% for building in buildings %}<option value="{{ building.id }}" {% if selected_building|stringformat:"s" == building.id|stringformat:"s" %}selected{% endif %}>{{ building.name }}</option>{% endfor %}</select></div>
+        <div class="col-12 col-md-6 col-xl-3"><label class="form-label fw-semibold small" for="category">Resident category</label><select class="form-select" id="category" name="category"><option value="">All categories</option>{% for category in categories %}<option value="{{ category.id }}" {% if selected_category|stringformat:"s" == category.id|stringformat:"s" %}selected{% endif %}>{{ category.name }}</option>{% endfor %}</select></div>
+        <div class="col-12 col-md-6 col-xl-4"><label class="form-label fw-semibold small" for="status">Status</label><input class="form-control" id="status" name="status" value="{{ selected_status }}" placeholder="Leave blank for all statuses"><div class="form-text">Optional; use the status values for this report.</div></div>
+        <div class="col-12 d-flex flex-wrap gap-2 pt-2">
+          <button class="btn btn-primary px-4" type="submit"><i class="fa-solid fa-filter me-2"></i>Apply filters</button>
+          <button class="btn btn-outline-primary" type="submit" name="export" value="csv"><i class="fa-solid fa-file-csv me-2"></i>Export CSV</button>
+          <button class="btn btn-outline-primary" type="submit" name="export" value="pdf"><i class="fa-solid fa-file-pdf me-2"></i>Export PDF</button>
+          <a class="btn btn-light border" href="?type={{ selected_type }}">Reset filters</a>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <div class="row g-3 mb-4">
+    <div class="col-12 col-md-4"><div class="report-kpi"><div class="report-kpi-label">Matching records</div><div class="report-kpi-value">{{ total_rows }}</div><div class="small text-muted mt-2">Based on selected filters</div></div></div>
+    <div class="col-12 col-md-4"><div class="report-kpi"><div class="report-kpi-label">Report template</div><div class="report-kpi-value fs-4">{{ selected_label }}</div><div class="small text-muted mt-2">Standardized columns</div></div></div>
+    <div class="col-12 col-md-4"><div class="report-kpi"><div class="report-kpi-label">Preview</div><div class="report-kpi-value fs-4">{% if total_rows > 250 %}250 / {{ total_rows }}{% else %}{{ total_rows }} rows{% endif %}</div><div class="small text-muted mt-2">Full result is included in exports</div></div></div>
+  </div>
+
+  <section class="report-panel">
+    <div class="report-panel-heading d-flex flex-wrap align-items-center justify-content-between gap-2">
+      <div><h2 class="h5 fw-bold mb-1">Report preview</h2><p class="text-muted small mb-0">Review the first 250 rows before exporting.</p></div>
+      <span class="small text-muted"><i class="fa-regular fa-clock me-1"></i>Generated {{ generated_at|date:"M d, Y · g:i A" }}</span>
+    </div>
+    <div class="report-table-wrap">
+      <table class="table report-table">
+        <thead><tr>{% for header in headers %}<th scope="col">{{ header }}</th>{% endfor %}</tr></thead>
+        <tbody>
+          {% for row in rows %}<tr>
+            {% for cell in row %}<td>
+              {% if selected_type == "complaint" and forloop.counter == 4 or selected_type == "booking" and forloop.counter == 5 %}
+                <span class="report-status {% with cell|lower|slugify as status_slug %}{{ status_slug }}{% endwith %}">{{ cell|default:"—" }}</span>
+              {% elif selected_type == "allocation" and forloop.counter == 8 %}
+                <span class="report-status {% if cell == 'Active' %}active{% else %}vacated{% endif %}">{{ cell }}</span>
+              {% elif selected_type == "visitor" and forloop.counter == 7 %}
+                <span class="report-status {% if cell == 'Still checked in' %}active{% else %}vacated{% endif %}">{{ cell }}</span>
+              {% else %}{{ cell|default:"—" }}{% endif %}
+            </td>{% endfor %}
+          </tr>{% empty %}<tr><td colspan="{{ headers|length }}" class="text-center py-5"><div class="text-muted mb-2"><i class="fa-regular fa-folder-open fa-2x"></i></div><strong class="d-block mb-1">No matching records</strong><span class="text-muted small">Try changing the filters or date range.</span></td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% else %}
+  <div class="report-panel text-center p-5"><div class="report-type-icon mx-auto mb-3"><i class="fa-solid fa-chart-column"></i></div><h3 class="h5 fw-bold">Select a report template to begin</h3><p class="text-muted mb-0">Choose one of the report cards above to see its filters and preview.</p></div>
+  {% endif %}
 </div>
 {% endblock %}
