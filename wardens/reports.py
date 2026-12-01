@@ -36,6 +36,17 @@ def _valid_date(value):
         return None
 
 
+
+def _safe_csv_cell(value):
+    """Prevent spreadsheet formula execution when opening exported CSV files."""
+    if value is None:
+        return ""
+    text = str(value)
+    probe = text.lstrip(" \t\r\n")
+    if probe.startswith(("=", "+", "-", "@")):
+        return "'" + text
+    return text
+
 def _filter_dates(queryset, field, start, end):
     if start:
         queryset = queryset.filter(**{f"{field}__gte": start})
@@ -219,8 +230,8 @@ def warden_reports(request):
         response = HttpResponse(content_type="text/csv; charset=utf-8")
         response["Content-Disposition"] = f'attachment; filename="{kind}_report.csv"'
         writer = csv.writer(response)
-        writer.writerow(headers)
-        writer.writerows(all_rows)
+        writer.writerow([_safe_csv_cell(value) for value in headers])
+        writer.writerows([_safe_csv_cell(value) for value in row] for row in all_rows)
         return response
 
     if export == "pdf":
