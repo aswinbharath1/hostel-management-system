@@ -29,29 +29,30 @@
 <div class="container-fluid px-0 att-page">
   <div class="att-hero mb-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 position-relative" style="z-index:1">
-      <div><div class="small text-uppercase fw-bold mb-2" style="letter-spacing:.12em;color:#c7d0f8">Warden workspace / student services</div><h1 class="h3 fw-bold mb-2">Attendance register</h1><p class="mb-0">Mark, review and update daily student attendance.</p></div>
+      <div><div class="small text-uppercase fw-bold mb-2" style="letter-spacing:.12em;color:#c7d0f8">Warden workspace / resident attendance</div><h1 class="h3 fw-bold mb-2">Attendance register</h1><p class="mb-0">Mark attendance for any resident category enabled by Admin. Bulk-mark the list, then adjust exceptions.</p></div>
       <div class="text-end"><div class="small" style="color:#cbd3e7">Selected date</div><div class="fs-4 fw-bold">{{ selected_date|date:"D, d M Y" }}</div></div>
     </div>
   </div>
   <div class="row g-3 mb-4">
-    <div class="col-6 col-xl-3"><div class="att-stat"><div class="att-stat-label">Student residents</div><div class="att-stat-value">{{ student_count }}</div><div class="small text-muted mt-1">Active student profiles</div></div></div>
+    <div class="col-6 col-xl-3"><div class="att-stat"><div class="att-stat-label">Residents in enabled categories</div><div class="att-stat-value">{{ student_count }}</div><div class="small text-muted mt-1">Active student profiles</div></div></div>
     <div class="col-6 col-xl-3"><div class="att-stat"><div class="att-stat-label">Marked</div><div class="att-stat-value">{{ marked_count }} <span class="fs-6 text-muted fw-normal">/ {{ student_count }}</span></div><div class="small text-muted mt-1">Records saved for date</div></div></div>
-    <div class="col-6 col-xl-3"><div class="att-stat"><div class="att-stat-label">Present</div><div class="att-stat-value" style="color:#218257">{{ status_counts.PRESENT }}</div><div class="small text-muted mt-1">Students present</div></div></div>
+    <div class="col-6 col-xl-3"><div class="att-stat"><div class="att-stat-label">Present</div><div class="att-stat-value" style="color:#218257">{{ status_counts.PRESENT }}</div><div class="small text-muted mt-1">Marked present</div></div></div>
     <div class="col-6 col-xl-3"><div class="att-stat"><div class="att-stat-label">Absent / Leave</div><div class="att-stat-value"><span style="color:#ba4c4c">{{ status_counts.ABSENT }}</span><span class="text-muted fs-5 mx-1">/</span><span style="color:#a36c0b">{{ status_counts.LEAVE }}</span></div><div class="small text-muted mt-1">Absent and on leave</div></div></div>
   </div>
   <section class="att-panel">
     <div class="att-panel-head d-flex flex-wrap align-items-center justify-content-between gap-3">
-      <div><h2 class="h5 fw-bold mb-1">Daily student list</h2><p class="text-muted small mb-0">Existing marks are preselected. You can update them and save again.</p></div>
-      <span class="badge rounded-pill text-bg-light border px-3 py-2">{{ students|length }} students</span>
+      <div><h2 class="h5 fw-bold mb-1">Daily resident list</h2><p class="text-muted small mb-0">Existing marks are preselected. Mark the list in bulk, then change individual exceptions before saving.</p></div>
+      <span class="badge rounded-pill text-bg-light border px-3 py-2">{{ students|length }} residents</span>
     </div>
     <div class="att-toolbar">
       <form method="get" class="d-flex flex-wrap align-items-end gap-2">
         <div><label class="form-label small fw-semibold mb-1" for="attendanceDate">Attendance date</label><input type="date" class="form-control" id="attendanceDate" name="date" value="{{ selected_date|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}"></div>
-        <div><label class="form-label small fw-semibold mb-1" for="studentSearch">Find student</label><input type="search" class="form-control" id="studentSearch" name="search" value="{{ search_query }}" placeholder="Name, username or email"></div>
+        <div><label class="form-label small fw-semibold mb-1" for="categoryFilter">Resident category</label><select class="form-select" id="categoryFilter" name="category"><option value="">All enabled categories</option>{% for category in enabled_categories %}<option value="{{ category.id }}" {% if category_id == category.id|stringformat:"s" %}selected{% endif %}>{{ category.name }}</option>{% endfor %}</select></div>
+        <div><label class="form-label small fw-semibold mb-1" for="studentSearch">Find resident</label><input type="search" class="form-control" id="studentSearch" name="search" value="{{ search_query }}" placeholder="Name, username or email"></div>
         <button class="btn btn-outline-primary" type="submit"><i class="fa-solid fa-filter me-2"></i>Apply</button>
         <div class="ms-md-auto d-flex flex-wrap gap-2 align-items-center">
-          <span class="small text-muted fw-semibold">Quick mark:</span>
-          <button class="btn btn-sm btn-outline-success" type="button" data-fill-status="PRESENT">All present</button>
+          <span class="small text-muted fw-semibold">Bulk mark:</span>
+          <button class="btn btn-sm btn-success" type="button" data-fill-status="PRESENT"><i class="fa-solid fa-check-double me-1"></i>Mark all present</button>
           <button class="btn btn-sm btn-outline-danger" type="button" data-fill-status="ABSENT">All absent</button>
           <button class="btn btn-sm btn-outline-warning" type="button" data-fill-status="LEAVE">All leave</button>
         </div>
@@ -63,7 +64,7 @@
       <input type="hidden" name="search" value="{{ search_query }}">
       <div class="table-responsive">
         <table class="table att-table">
-          <thead><tr><th style="width:55%">Student resident</th><th>Attendance status</th></tr></thead>
+          <thead><tr><th style="width:55%">Resident</th><th>Attendance status</th></tr></thead>
           <tbody>
           {% for student in students %}
             <tr>
@@ -83,7 +84,7 @@
       </div>
       {% if students %}
       <div class="att-savebar d-flex flex-wrap justify-content-between align-items-center gap-3">
-        <div><div class="fw-bold text-dark">Save attendance</div><div class="small text-muted">Only rows with a selected status will be saved.</div></div>
+        <div><div class="fw-bold text-dark">Save attendance</div><div class="small text-muted"><span id="attendanceLiveSummary">Review the statuses before saving.</span> Blank rows stay unmarked.</div></div>
         <button class="btn btn-primary px-4" type="submit"><i class="fa-solid fa-check me-2"></i>Save attendance</button>
       </div>
       {% endif %}
@@ -93,12 +94,25 @@
 <script>
 (function(){
  const selects=[...document.querySelectorAll('[data-attendance-select]')];
+ const summary=document.getElementById('attendanceLiveSummary');
+ const form=document.getElementById('attendanceForm');
+ const saveButton=form ? form.querySelector('button[type="submit"]') : null;
+ let dirty=false;
  function styleSelect(el){el.classList.remove('present','absent','leave');if(el.value)el.classList.add(el.value.toLowerCase());}
+ function updateSummary(){
+   const counts={PRESENT:0,ABSENT:0,LEAVE:0,blank:0};
+   selects.forEach(el=>counts[el.value||'blank']++);
+   if(summary)summary.textContent='Present '+counts.PRESENT+' · Absent '+counts.ABSENT+' · Leave '+counts.LEAVE+' · Not marked '+counts.blank+(dirty?' · Unsaved changes':'');
+   if(saveButton)saveButton.innerHTML=dirty?'<i class="fa-solid fa-check me-2"></i>Save changes':'<i class="fa-solid fa-check me-2"></i>Save attendance';
+ }
  selects.forEach(styleSelect);
- selects.forEach(el=>el.addEventListener('change',()=>styleSelect(el)));
+ selects.forEach(el=>el.addEventListener('change',()=>{styleSelect(el);dirty=true;updateSummary();}));
  document.querySelectorAll('[data-fill-status]').forEach(btn=>btn.addEventListener('click',()=>{
    selects.forEach(el=>{el.value=btn.dataset.fillStatus;styleSelect(el);});
+   dirty=true;updateSummary();
  }));
+ if(form)form.addEventListener('submit',()=>{if(saveButton){saveButton.disabled=true;saveButton.innerHTML='<span class="spinner-border spinner-border-sm me-2"></span>Saving…';}});
+ updateSummary();
 })();
 </script>
 {% endblock %}
