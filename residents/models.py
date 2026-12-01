@@ -81,9 +81,9 @@ class Attendance(models.Model):
                 f"{resident.category.slug} {resident.category.name}".lower()
                 if resident.category else ''
             )
-            if resident.role != 'RESIDENT' or 'student' not in category_key:
+            if resident.role != 'RESIDENT' or not resident.category or not resident.category.attendance_enabled:
                 raise ValidationError({
-                    'resident': 'Attendance is available only for student residents.'
+                    'resident': 'Attendance is not enabled for this resident category.'
                 })
 
         if self.attendance_date and self.attendance_date > timezone.localdate():
