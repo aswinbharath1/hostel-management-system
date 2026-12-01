@@ -212,7 +212,7 @@ def resident_dashboard(request):
         },
     ]
 
-    if 'student' in category_key:
+    if category and category.attendance_enabled:
         quick_actions.insert(1, {
             'label': 'My Attendance',
             'description': 'View your attendance record',
