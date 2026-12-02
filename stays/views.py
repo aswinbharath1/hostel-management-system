@@ -51,7 +51,8 @@ def visitor_review(request, visitor_id, decision):
     visitor.approval_note = request.POST.get('approval_note', '').strip()[:255]
     visitor.save(update_fields=['status', 'approved_by', 'reviewed_at', 'approval_note'])
 
-    messages.success(request, f'Request for {visitor.visitor_name} {decision}d.')
+    outcome = 'approved' if decision == 'approve' else 'rejected'
+    messages.success(request, f'Request for {visitor.visitor_name} was {outcome}.')
     return redirect('stays:visitor_list')
 
 
