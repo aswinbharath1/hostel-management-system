@@ -1,5 +1,6 @@
 from django.contrib.auth import get_user_model
 from django.test import TestCase
+from django.urls import reverse
 
 from accounts.models import ResidentCategory
 from notifications.models import Notification
@@ -76,3 +77,49 @@ class NotificationDeliveryTests(TestCase):
         notify_residents_for_notice(notice)
 
         self.assertEqual(Notification.objects.count(), 0)
+
+    def test_published_notice_notification_is_not_duplicated(self):
+        resident = self.create_user('notice-resident-once', User.Role.RESIDENT)
+        notice = Notice.objects.create(
+            title='One-time notice',
+            message='Notice content',
+            is_published=True,
+            is_active=True,
+        )
+
+        notify_residents_for_notice(notice)
+        notify_residents_for_notice(notice)
+
+        self.assertEqual(
+            Notification.objects.filter(recipient=resident, link=f'/notices/{notice.id}/').count(),
+            1,
+        )
+
+    def test_unread_count_endpoint_returns_only_signed_in_users_count(self):
+        resident = self.create_user('notification-count-resident', User.Role.RESIDENT)
+        other_resident = self.create_user('notification-count-other', User.Role.RESIDENT)
+        Notification.objects.create(
+            recipient=resident,
+            title='Unread one',
+            message='First',
+            link='/residents/dashboard/',
+        )
+        Notification.objects.create(
+            recipient=resident,
+            title='Read one',
+            message='Second',
+            link='/residents/dashboard/',
+            is_read=True,
+        )
+        Notification.objects.create(
+            recipient=other_resident,
+            title='Other unread',
+            message='Third',
+            link='/residents/dashboard/',
+        )
+
+        self.client.force_login(resident)
+        response = self.client.get(reverse('notification_unread_count'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()['count'], 1)
