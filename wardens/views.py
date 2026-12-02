@@ -814,15 +814,26 @@ def generate_bills(request):
             if not selected_ids:
                 raise ValueError('Select at least one currently allocated resident.')
 
-            allocations = active_allocations.filter(id__in=selected_ids)
+            allocations = active_allocations.filter(
+                id__in=selected_ids,
+                allocated_on__lte=period_end
+            )
             if allocations.count() != len(set(selected_ids)):
-                raise ValueError('One or more selected allocations are no longer active.')
+                raise ValueError(
+                    'One or more selected allocations are no longer active '
+                    'or did not yet exist during this billing period.'
+                )
 
             created_count = 0
             skipped_count = 0
 
             with transaction.atomic():
-                for allocation in allocations.select_for_update():
+                locked_allocations = Allocation.objects.select_for_update().filter(
+                    is_active=True,
+                    id__in=selected_ids,
+                    allocated_on__lte=period_end
+                ).select_related('bed')
+                for allocation in locked_allocations:
                     fee, created = Fee.objects.get_or_create(
                         allocation=allocation,
                         period_start=period_start,
