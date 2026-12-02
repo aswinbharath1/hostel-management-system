@@ -1,202 +1,96 @@
-
 {% extends 'wardens/base.html' %}
 
 {% block content %}
 <div class="page-content visitor-page">
-
-    <!-- Page Header -->
     <div class="visitor-page-header">
         <div>
             <span class="visitor-eyebrow">HOSTEL OPERATIONS</span>
             <h1>Visitor Management</h1>
-            <p>Register visitors and manage their check-in and check-out.</p>
+            <p>Review resident requests and manage visitor arrival and departure.</p>
         </div>
-        <div class="visitor-header-icon">
-            <i class="fas fa-users"></i>
-        </div>
+        <div class="visitor-header-icon"><i class="fas fa-users"></i></div>
     </div>
 
-    <!-- Messages -->
-    {% if messages %}
-        <div class="visitor-messages">
-            {% for message in messages %}
-                <div class="alert
-                    {% if message.tags == 'error' %}alert-danger
-                    {% elif message.tags %}alert-{{ message.tags }}
-                    {% else %}alert-info{% endif %} alert-dismissible fade show"
-                    role="alert">
-                    {{ message }}
-                    <button type="button" class="btn-close"
-                            data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-            {% endfor %}
-        </div>
-    {% endif %}
-
-    <!-- Register Visitor -->
     <section class="dashboard-panel visitor-panel mb-4">
         <div class="visitor-section-heading">
             <div>
-                <h3>Register a Visitor</h3>
-                <p>Enter the visitor's details to record their arrival.</p>
+                <h3>Pending Requests</h3>
+                <p>Approve or reject resident visitor requests before arrival.</p>
             </div>
-            <span class="visitor-section-icon">
-                <i class="fas fa-user-plus"></i>
-            </span>
+            <span class="visitor-record-count">{{ pending_visitors|length }} pending</span>
         </div>
-
-        <form method="POST" class="visitor-form">
-            {% csrf_token %}
-
-            <div class="row">
-                {% for field in form %}
-                    <div class="{% if field.name == 'purpose' %}col-12{% else %}col-md-6{% endif %} mb-3">
-                        <label class="form-label" for="{{ field.id_for_label }}">
-                            {{ field.label }}
-                            {% if field.field.required %}
-                                <span class="visitor-required">*</span>
-                            {% endif %}
-                        </label>
-
-                        {{ field }}
-
-                        {% if field.help_text %}
-                            <small class="form-text text-muted">
-                                {{ field.help_text }}
-                            </small>
-                        {% endif %}
-
-                        {% if field.errors %}
-                            <div class="visitor-field-error">
-                                {{ field.errors }}
-                            </div>
-                        {% endif %}
-                    </div>
-                {% endfor %}
-            </div>
-
-            <div class="visitor-form-footer">
-                <button type="submit" class="btn visitor-submit-btn">
-                    <i class="fas fa-user-check me-2"></i>
-                    Register & Check In
-                </button>
-            </div>
-        </form>
-    </section>
-
-    <!-- Visitor Records -->
-    <section class="dashboard-panel visitor-panel">
-        <div class="visitor-section-heading visitor-records-heading">
-            <div>
-                <h3>Visitor Records</h3>
-                <p>View visitor details and visit status.</p>
-            </div>
-            <span class="visitor-record-count">
-                {{ visitors|length }} record{{ visitors|length|pluralize }}
-            </span>
-        </div>
-
         <div class="table-responsive visitor-table-wrapper">
             <table class="table visitor-table align-middle">
-                <thead>
-                    <tr>
-                        <th>Visitor</th>
-                        <th>Relationship</th>
-                        <th>Phone</th>
-                        <th>Resident</th>
-                        <th>Check In</th>
-                        <th>Check Out</th>
-                        <th>Status</th>
-                        <th class="text-end">Action</th>
-                    </tr>
-                </thead>
-
+                <thead><tr><th>Visitor</th><th>Resident</th><th>Contact</th><th>Purpose</th><th>Expected</th><th>Review</th></tr></thead>
                 <tbody>
-                    {% for visitor in visitors %}
+                {% for visitor in pending_visitors %}
                     <tr>
+                        <td><strong>{{ visitor.visitor_name }}</strong><small class="d-block text-muted">{{ visitor.relationship }}</small></td>
+                        <td>{{ visitor.resident.full_name|default:visitor.resident.username }}</td>
+                        <td>{{ visitor.phone_number }}</td>
+                        <td>{{ visitor.purpose|default:"—" }}</td>
+                        <td>{% if visitor.expected_visit_at %}{{ visitor.expected_visit_at|date:"d M Y, h:i A" }}{% else %}—{% endif %}</td>
                         <td>
-                            <div class="visitor-name-cell">
-                                <span class="visitor-avatar">
-                                    {{ visitor.visitor_name|first|upper }}
-                                </span>
-                                <span class="visitor-name">
-                                    {{ visitor.visitor_name }}
-                                </span>
-                            </div>
-                        </td>
-
-                        <td>{{ visitor.relationship }}</td>
-                        <td class="visitor-phone">{{ visitor.phone_number }}</td>
-                        <td>
-                            {{ visitor.resident.full_name|default:visitor.resident.username }}
-                        </td>
-
-                        <td>
-                            <span class="visitor-date">
-                                {{ visitor.check_in_at|date:"d M Y" }}
-                            </span>
-                            <small class="visitor-time">
-                                {{ visitor.check_in_at|date:"h:i A" }}
-                            </small>
-                        </td>
-
-                        <td>
-                            {% if visitor.check_out_at %}
-                                <span class="visitor-date">
-                                    {{ visitor.check_out_at|date:"d M Y" }}
-                                </span>
-                                <small class="visitor-time">
-                                    {{ visitor.check_out_at|date:"h:i A" }}
-                                </small>
-                            {% else %}
-                                <span class="visitor-muted">—</span>
-                            {% endif %}
-                        </td>
-
-                        <td>
-                            {% if visitor.is_checked_in %}
-                                <span class="visitor-status visitor-status-active">
-                                    <span class="visitor-status-dot"></span>
-                                    Visiting
-                                </span>
-                            {% else %}
-                                <span class="visitor-status visitor-status-completed">
-                                    Completed
-                                </span>
-                            {% endif %}
-                        </td>
-
-                        <td class="text-end">
-                            {% if visitor.is_checked_in %}
-                                <form method="POST"
-                                      action="{% url 'stays:visitor_checkout' visitor.id %}">
-                                    {% csrf_token %}
-                                    <button type="submit"
-                                            class="visitor-checkout-btn">
-                                        Check Out
-                                    </button>
-                                </form>
-                            {% else %}
-                                <span class="visitor-muted">—</span>
-                            {% endif %}
+                            <form method="post" action="{% url 'stays:visitor_review' visitor.id 'approve' %}" class="mb-2">
+                                {% csrf_token %}
+                                <input name="approval_note" class="form-control form-control-sm mb-1" maxlength="255" placeholder="Optional note">
+                                <button class="btn btn-sm btn-success w-100" type="submit">Approve</button>
+                            </form>
+                            <form method="post" action="{% url 'stays:visitor_review' visitor.id 'reject' %}">
+                                {% csrf_token %}
+                                <input name="approval_note" class="form-control form-control-sm mb-1" maxlength="255" placeholder="Reason (optional)">
+                                <button class="btn btn-sm btn-outline-danger w-100" type="submit">Reject</button>
+                            </form>
                         </td>
                     </tr>
-
-                    {% empty %}
-                    <tr>
-                        <td colspan="8">
-                            <div class="visitor-empty-state">
-                                <i class="fas fa-clipboard-list"></i>
-                                <h4>No visitor records yet</h4>
-                                <p>Registered visitors will appear here.</p>
-                            </div>
-                        </td>
-                    </tr>
-                    {% endfor %}
+                {% empty %}
+                    <tr><td colspan="6" class="text-center py-4">No pending visitor requests.</td></tr>
+                {% endfor %}
                 </tbody>
             </table>
         </div>
     </section>
 
+    <section class="dashboard-panel visitor-panel">
+        <div class="visitor-section-heading visitor-records-heading">
+            <div><h3>Approved & Visitor Records</h3><p>Check approved visitors in at arrival and out when they leave.</p></div>
+            <span class="visitor-record-count">{{ visitors|length }} total</span>
+        </div>
+        <div class="table-responsive visitor-table-wrapper">
+            <table class="table visitor-table align-middle">
+                <thead><tr><th>Visitor</th><th>Resident</th><th>Phone</th><th>Expected</th><th>Check In</th><th>Check Out</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody>
+                {% for visitor in visitors %}
+                    <tr>
+                        <td><strong>{{ visitor.visitor_name }}</strong><small class="d-block text-muted">{{ visitor.relationship }}</small></td>
+                        <td>{{ visitor.resident.full_name|default:visitor.resident.username }}</td>
+                        <td>{{ visitor.phone_number }}</td>
+                        <td>{% if visitor.expected_visit_at %}{{ visitor.expected_visit_at|date:"d M Y, h:i A" }}{% else %}—{% endif %}</td>
+                        <td>{% if visitor.check_in_at %}{{ visitor.check_in_at|date:"d M Y, h:i A" }}{% else %}—{% endif %}</td>
+                        <td>{% if visitor.check_out_at %}{{ visitor.check_out_at|date:"d M Y, h:i A" }}{% else %}—{% endif %}</td>
+                        <td><span class="badge {% if visitor.status == 'CHECKED_IN' %}bg-success{% elif visitor.status == 'REJECTED' %}bg-danger{% elif visitor.status == 'PENDING' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">{{ visitor.get_status_display }}</span>
+                            {% if visitor.approval_note %}<small class="d-block text-muted">{{ visitor.approval_note }}</small>{% endif %}
+                        </td>
+                        <td>
+                            {% if visitor.status == 'APPROVED' %}
+                                <form method="post" action="{% url 'stays:visitor_checkin' visitor.id %}">
+                                    {% csrf_token %}
+                                    <button class="btn btn-sm btn-primary" type="submit">Check In</button>
+                                </form>
+                            {% elif visitor.status == 'CHECKED_IN' %}
+                                <form method="post" action="{% url 'stays:visitor_checkout' visitor.id %}">
+                                    {% csrf_token %}
+                                    <button class="btn btn-sm btn-outline-primary" type="submit">Check Out</button>
+                                </form>
+                            {% else %}—{% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="8" class="text-center py-4">No visitor requests or records yet.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
 </div>
 {% endblock %}
