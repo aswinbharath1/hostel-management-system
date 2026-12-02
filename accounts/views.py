@@ -5,10 +5,13 @@ from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth.decorators import login_required
+from django.http import FileResponse, Http404
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_GET, require_POST
 import re
 from datetime import date
+import mimetypes
+from .forms import ResidentProfileImageForm
 from .models import ResidentCategory, ResidentCategoryField
 
 
@@ -48,6 +51,29 @@ def validate_year_category_fields(category, post_data):
 # Create your views here.
 
 User = get_user_model()
+
+
+@login_required
+@require_GET
+def resident_profile_image(request, user_id):
+    resident = User.objects.filter(pk=user_id, role=User.Role.RESIDENT).first()
+    if not resident or not resident.profile_image:
+        raise Http404
+    if request.user.pk != resident.pk and request.user.role not in {
+        User.Role.WARDEN, User.Role.ADMIN,
+    }:
+        raise Http404
+    try:
+        image_file = resident.profile_image.open('rb')
+    except (FileNotFoundError, OSError):
+        raise Http404
+    content_type = mimetypes.guess_type(resident.profile_image.name)[0]
+    if content_type not in {'image/jpeg', 'image/png', 'image/webp'}:
+        content_type = 'application/octet-stream'
+    response = FileResponse(image_file, content_type=content_type)
+    response['X-Content-Type-Options'] = 'nosniff'
+    response['Cache-Control'] = 'private, max-age=3600'
+    return response
 
 
 def get_auth_context(initial_panel='', form_data=None):
@@ -413,6 +439,20 @@ def edit_profile(request):
 
         errors = []
 
+        profile_image_form = ResidentProfileImageForm(request.POST, request.FILES)
+        profile_image_form_valid = profile_image_form.is_valid()
+        if not profile_image_form_valid:
+            errors.extend(profile_image_form.errors.get('profile_image', []))
+        uploaded_profile_image = (
+            profile_image_form.cleaned_data.get('profile_image')
+            if profile_image_form_valid else None
+        )
+        clear_profile_image = request.POST.get('clear_profile_image') == 'on'
+        if clear_profile_image and uploaded_profile_image:
+            errors.append('Choose a new profile image or remove the current one, not both.')
+        if user.role != User.Role.RESIDENT and (uploaded_profile_image or clear_profile_image):
+            errors.append('Only residents can update a resident profile image.')
+
         if not full_name:
             errors.append('Full name is required.')
 
@@ -466,7 +506,17 @@ def edit_profile(request):
             user.emergency_contact_number = emergency_contact_number
             user.category_details = category_details
 
+            old_profile_image_name = user.profile_image.name if user.profile_image else ''
+            profile_image_storage = user.profile_image.storage
+            if clear_profile_image:
+                user.profile_image = None
+            elif uploaded_profile_image:
+                user.profile_image = uploaded_profile_image
             user.save()
+
+            new_profile_image_name = user.profile_image.name if user.profile_image else ''
+            if old_profile_image_name and old_profile_image_name != new_profile_image_name:
+                profile_image_storage.delete(old_profile_image_name)
 
             messages.success(
                 request,
@@ -483,4 +533,5 @@ def edit_profile(request):
         'gender_choices': User.Gender.choices,
         'category_fields_data': category_fields_data,
         'is_edit': True,
+        'open_edit_modal': request.method == 'POST',
     })
