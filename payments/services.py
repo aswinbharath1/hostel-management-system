@@ -193,5 +193,11 @@ def record_verified_online_payment(
         'razorpay_payment_id',
         'status'
     ])
+    notify_resident(
+        fee.allocation.resident,
+        'Rent payment received',
+        f'Your online payment of ₹{online_order.amount} was received for {fee.period_start:%B %Y}. Outstanding balance: ₹{fee.balance}.',
+        '/residents/rent-payments/'
+    )
 
     return True
