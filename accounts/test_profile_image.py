@@ -60,8 +60,13 @@ class ResidentProfileImageTests(TestCase):
         self.assertContains(profile_response, 'profile-avatar has-image')
         self.assertContains(profile_response, 'resident-user-avatar has-image')
         image_response = self.client.get(image_url)
-        self.assertEqual(image_response.status_code, 200)
-        self.assertEqual(image_response['Content-Type'], 'image/png')
+        try:
+            self.assertEqual(image_response.status_code, 200)
+            self.assertEqual(image_response['Content-Type'], 'image/png')
+        finally:
+            # FileResponse streams from an open file; close it before the
+            # temporary MEDIA_ROOT is removed (required on Windows).
+            image_response.close()
 
     def test_non_image_upload_is_rejected(self):
         invalid_upload = SimpleUploadedFile('not-an-image.png', b'not an image', content_type='image/png')
