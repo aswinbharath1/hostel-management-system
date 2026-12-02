@@ -30,7 +30,7 @@ def validate_year_category_fields(category, post_data):
             continue
 
         value = post_data.get(field.field_key, '').strip()
-        if value and not re.fullmatch(r'\\d+', value):
+        if value and not re.fullmatch(r'\d+', value):
             errors.append(
                 f'{field.label} must be a non-negative whole year.'
             )
