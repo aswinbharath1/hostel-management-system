@@ -1,3 +1,4 @@
+{% load tz %}
 {% extends 'residents/base.html' %}
 
 {% block content %}
@@ -44,9 +45,9 @@
                     <tr>
                         <td>{{ visitor.visitor_name }}</td><td>{{ visitor.relationship }}</td><td>{{ visitor.phone_number }}</td>
                         <td>{{ visitor.purpose|default:"—" }}</td>
-                        <td>{% if visitor.expected_visit_at %}{{ visitor.expected_visit_at|date:"d M Y, h:i A" }}{% else %}—{% endif %}</td>
-                        <td>{% if visitor.check_in_at %}{{ visitor.check_in_at|date:"d M Y, h:i A" }}{% else %}—{% endif %}</td>
-                        <td>{% if visitor.check_out_at %}{{ visitor.check_out_at|date:"d M Y, h:i A" }}{% else %}—{% endif %}</td>
+                        <td>{% if visitor.expected_visit_at %}{{ visitor.expected_visit_at|localtime|date:"d M Y, h:i A" }}{% else %}—{% endif %}</td>
+                        <td>{% if visitor.check_in_at %}{{ visitor.check_in_at|localtime|date:"d M Y, h:i A" }}{% else %}—{% endif %}</td>
+                        <td>{% if visitor.check_out_at %}{{ visitor.check_out_at|localtime|date:"d M Y, h:i A" }}{% else %}—{% endif %}</td>
                         <td><span class="badge {% if visitor.status == 'CHECKED_IN' %}bg-success{% elif visitor.status == 'REJECTED' %}bg-danger{% elif visitor.status == 'PENDING' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">{{ visitor.get_status_display }}</span></td>
                         <td>{{ visitor.approval_note|default:"—" }}</td>
                     </tr>
