@@ -1,3 +1,4 @@
+{% load tz %}
 {% extends 'wardens/base.html' %}
 
 {% block content %}
@@ -29,7 +30,7 @@
                         <td>{{ visitor.resident.full_name|default:visitor.resident.username }}</td>
                         <td>{{ visitor.phone_number }}</td>
                         <td>{{ visitor.purpose|default:"—" }}</td>
-                        <td>{% if visitor.expected_visit_at %}{{ visitor.expected_visit_at|date:"d M Y, h:i A" }}{% else %}—{% endif %}</td>
+                        <td>{% if visitor.expected_visit_at %}{{ visitor.expected_visit_at|localtime|date:"d M Y, h:i A" }}{% else %}—{% endif %}</td>
                         <td>
                             <form method="post" action="{% url 'stays:visitor_review' visitor.id 'approve' %}" class="mb-2">
                                 {% csrf_token %}
@@ -65,9 +66,9 @@
                         <td><strong>{{ visitor.visitor_name }}</strong><small class="d-block text-muted">{{ visitor.relationship }}</small></td>
                         <td>{{ visitor.resident.full_name|default:visitor.resident.username }}</td>
                         <td>{{ visitor.phone_number }}</td>
-                        <td>{% if visitor.expected_visit_at %}{{ visitor.expected_visit_at|date:"d M Y, h:i A" }}{% else %}—{% endif %}</td>
-                        <td>{% if visitor.check_in_at %}{{ visitor.check_in_at|date:"d M Y, h:i A" }}{% else %}—{% endif %}</td>
-                        <td>{% if visitor.check_out_at %}{{ visitor.check_out_at|date:"d M Y, h:i A" }}{% else %}—{% endif %}</td>
+                        <td>{% if visitor.expected_visit_at %}{{ visitor.expected_visit_at|localtime|date:"d M Y, h:i A" }}{% else %}—{% endif %}</td>
+                        <td>{% if visitor.check_in_at %}{{ visitor.check_in_at|localtime|date:"d M Y, h:i A" }}{% else %}—{% endif %}</td>
+                        <td>{% if visitor.check_out_at %}{{ visitor.check_out_at|localtime|date:"d M Y, h:i A" }}{% else %}—{% endif %}</td>
                         <td><span class="badge {% if visitor.status == 'CHECKED_IN' %}bg-success{% elif visitor.status == 'REJECTED' %}bg-danger{% elif visitor.status == 'PENDING' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">{{ visitor.get_status_display }}</span>
                             {% if visitor.approval_note %}<small class="d-block text-muted">{{ visitor.approval_note }}</small>{% endif %}
                         </td>
