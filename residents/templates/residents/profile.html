@@ -412,11 +412,13 @@
                                     Resident Category *
                                 </label>
 
+                                
                                 <input type="text"
-                                       class="form-control"
-                                       value="{{ request.user.category.name|default:'Not assigned' }}"
-                                       readonly
-                                       aria-label="Resident category">
+                                    class="form-control bg-light text-secondary"
+                                    value="{{ request.user.category.name|default:'Not assigned' }}"
+                                    readonly
+                                    aria-label="Resident category"
+                                    style="cursor: not-allowed;">
 
                                 <small class="form-text text-muted">Resident category changes are managed by hostel staff. Please contact the Warden or Admin if your category needs correction.</small>
 
