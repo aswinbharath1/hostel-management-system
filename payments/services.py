@@ -1,9 +1,11 @@
 
 from calendar import monthrange
-from datetime import date,timezone
+from datetime import date
+from django.utils import timezone
 from decimal import Decimal, ROUND_HALF_UP
 from django.db import transaction
 from .models import Fee, Payment, OnlinePaymentOrder
+from notifications.services import notify_resident
 
 
 
@@ -53,6 +55,14 @@ def create_first_month_fee(allocation):
             'due_date': due_date,
         }
     )
+
+    if created:
+        notify_resident(
+            allocation.resident,
+            'Rent bill available',
+            f'Your rent bill for {fee.period_start:%B %Y} is available. Amount: ₹{fee.amount}.',
+            '/residents/rent-payments/'
+        )
 
     return fee
 
@@ -122,6 +132,12 @@ def generate_monthly_fees(billing_date=None):
 
         if created:
             created_count += 1
+            notify_resident(
+                allocation.resident,
+                'Rent bill available',
+                f'Your rent bill for {period_start:%B %Y} is available. Amount: ₹{fee.amount}.',
+                '/residents/rent-payments/'
+            )
 
     return created_count
 
