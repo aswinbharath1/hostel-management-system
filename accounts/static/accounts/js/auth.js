@@ -146,6 +146,11 @@ function showCategoryFields() {
 
         input.required = false;
 
+        if (field.is_year && input.type === 'number') {
+            input.min = '0';
+            input.step = '1';
+        }
+
 
         // Restore previously submitted values
 
