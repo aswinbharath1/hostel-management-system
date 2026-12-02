@@ -1,4 +1,5 @@
 from django.shortcuts import render, get_object_or_404, redirect
+from django.http import JsonResponse
 from django.contrib.auth.decorators import login_required
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
@@ -41,3 +42,12 @@ def open_notification(request, notification_id):
         destination = ''
 
     return redirect(destination or 'notification_list')
+
+
+@login_required
+def unread_count(request):
+    count = Notification.objects.filter(
+        recipient=request.user,
+        is_read=False,
+    ).count()
+    return JsonResponse({'count': count})
