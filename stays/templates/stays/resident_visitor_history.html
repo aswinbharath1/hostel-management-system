@@ -1,120 +1,61 @@
-
 {% extends 'residents/base.html' %}
 
 {% block content %}
 <div class="page-content resident-visitor-page">
-
     <div class="resident-visitor-header">
         <div>
             <span class="resident-visitor-eyebrow">MY ACCOMMODATION</span>
-            <h1>Visitor History</h1>
-            <p>View the visitors registered for your accommodation.</p>
+            <h1>Visitors</h1>
+            <p>Request a visitor and follow the approval and visit status.</p>
         </div>
-        <div class="resident-visitor-header-icon">
-            <i class="fas fa-users"></i>
+        <div class="resident-visitor-header-icon"><i class="fas fa-users"></i></div>
+    </div>
+
+    <div class="resident-visitor-panel mb-4">
+        <div class="resident-visitor-panel-heading">
+            <div><h3>Request a Visitor</h3><p>Submit your visitor details for Admin/Warden approval.</p></div>
         </div>
+        <form method="post" class="p-3">
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+            <div class="row">
+                {% for field in form %}
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+            <button type="submit" class="btn btn-primary"><i class="fas fa-paper-plane me-2"></i>Submit Request</button>
+        </form>
     </div>
 
     <div class="resident-visitor-panel">
-
         <div class="resident-visitor-panel-heading">
-            <div>
-                <h3>My Visitors</h3>
-                <p>Your visitor check-in and check-out records.</p>
-            </div>
-
-            <span class="resident-visitor-count">
-                {{ visitors|length }} visit{{ visitors|length|pluralize }}
-            </span>
+            <div><h3>My Visitor Requests & History</h3><p>Track each request through its current status.</p></div>
+            <span class="resident-visitor-count">{{ visitors|length }} record{{ visitors|length|pluralize }}</span>
         </div>
-
         <div class="table-responsive">
             <table class="table resident-visitor-table align-middle">
-                <thead>
-                    <tr>
-                        <th>Visitor</th>
-                        <th>Relationship</th>
-                        <th>Phone</th>
-                        <th>Purpose</th>
-                        <th>Check In</th>
-                        <th>Check Out</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-
+                <thead><tr><th>Visitor</th><th>Relationship</th><th>Phone</th><th>Purpose</th><th>Expected Visit</th><th>Actual Check In</th><th>Check Out</th><th>Status</th><th>Staff Note</th></tr></thead>
                 <tbody>
-                    {% for visitor in visitors %}
+                {% for visitor in visitors %}
                     <tr>
-                        <td>
-                            <div class="resident-visitor-name">
-                                <span class="resident-visitor-avatar">
-                                    {{ visitor.visitor_name|first|upper }}
-                                </span>
-                                <span>{{ visitor.visitor_name }}</span>
-                            </div>
-                        </td>
-
-                        <td>{{ visitor.relationship }}</td>
-                        <td>{{ visitor.phone_number }}</td>
-                        <td>
-                            {% if visitor.purpose %}
-                                {{ visitor.purpose }}
-                            {% else %}
-                                <span class="resident-visitor-muted">—</span>
-                            {% endif %}
-                        </td>
-
-                        <td>
-                            <span class="resident-visitor-date">
-                                {{ visitor.check_in_at|date:"d M Y" }}
-                            </span>
-                            <small class="resident-visitor-time">
-                                {{ visitor.check_in_at|date:"h:i A" }}
-                            </small>
-                        </td>
-
-                        <td>
-                            {% if visitor.check_out_at %}
-                                <span class="resident-visitor-date">
-                                    {{ visitor.check_out_at|date:"d M Y" }}
-                                </span>
-                                <small class="resident-visitor-time">
-                                    {{ visitor.check_out_at|date:"h:i A" }}
-                                </small>
-                            {% else %}
-                                <span class="resident-visitor-muted">Not checked out</span>
-                            {% endif %}
-                        </td>
-
-                        <td>
-                            {% if visitor.is_checked_in %}
-                                <span class="resident-visitor-status resident-visitor-status-active">
-                                    <span class="resident-visitor-status-dot"></span>
-                                    Visiting
-                                </span>
-                            {% else %}
-                                <span class="resident-visitor-status resident-visitor-status-completed">
-                                    Completed
-                                </span>
-                            {% endif %}
-                        </td>
+                        <td>{{ visitor.visitor_name }}</td><td>{{ visitor.relationship }}</td><td>{{ visitor.phone_number }}</td>
+                        <td>{{ visitor.purpose|default:"—" }}</td>
+                        <td>{% if visitor.expected_visit_at %}{{ visitor.expected_visit_at|date:"d M Y, h:i A" }}{% else %}—{% endif %}</td>
+                        <td>{% if visitor.check_in_at %}{{ visitor.check_in_at|date:"d M Y, h:i A" }}{% else %}—{% endif %}</td>
+                        <td>{% if visitor.check_out_at %}{{ visitor.check_out_at|date:"d M Y, h:i A" }}{% else %}—{% endif %}</td>
+                        <td><span class="badge {% if visitor.status == 'CHECKED_IN' %}bg-success{% elif visitor.status == 'REJECTED' %}bg-danger{% elif visitor.status == 'PENDING' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">{{ visitor.get_status_display }}</span></td>
+                        <td>{{ visitor.approval_note|default:"—" }}</td>
                     </tr>
-
-                    {% empty %}
-                    <tr>
-                        <td colspan="7">
-                            <div class="resident-visitor-empty">
-                                <i class="fas fa-clipboard-list"></i>
-                                <h4>No visitor history</h4>
-                                <p>Visitors registered for you will appear here.</p>
-                            </div>
-                        </td>
-                    </tr>
-                    {% endfor %}
+                {% empty %}
+                    <tr><td colspan="9" class="text-center py-4">You haven't submitted any visitor requests.</td></tr>
+                {% endfor %}
                 </tbody>
             </table>
         </div>
-
     </div>
 </div>
 {% endblock %}
