@@ -1007,6 +1007,12 @@ def record_payment(request, fee_id):
                     notes=notes
                 )
 
+            notify_resident(
+                fee.allocation.resident,
+                'Rent payment received',
+                f'Payment of ₹{amount} was recorded for {fee.period_start:%B %Y}. Outstanding balance: ₹{fee.balance}.',
+                '/residents/rent-payments/'
+            )
             messages.success(request, 'Payment recorded successfully.')
             return redirect('warden_payment_list')
 
