@@ -163,7 +163,7 @@
                 <button type="button" class="theme-toggle-btn" id="themeToggle" aria-label="Switch to dark mode" aria-pressed="false" title="Switch theme">
                     <i class="fa-solid fa-moon" aria-hidden="true"></i>
                 </button>
-                <a href="{% url 'notification_list' %}" class="notification-btn notification-link {% if unread_notification_count %}has-unread{% endif %}" data-count-url="{% url 'notification_unread_count' %}" data-count-url="{% url 'notification_unread_count' %}" aria-label="Notifications{% if unread_notification_count %}, {{ unread_notification_count }} unread{% endif %}" title="Notifications">
+                <a href="{% url 'notification_list' %}" class="notification-btn notification-link {% if unread_notification_count %}has-unread{% endif %}" data-count-url="{% url 'notification_unread_count' %}" aria-label="Notifications{% if unread_notification_count %}, {{ unread_notification_count }} unread{% endif %}" title="Notifications">
                     <i class="fa-solid fa-bell" aria-hidden="true"></i>
                     {% if unread_notification_count %}<span class="notification-count">{% if unread_notification_count > 99 %}99+{% else %}{{ unread_notification_count }}{% endif %}</span>{% endif %}
                 </a>
