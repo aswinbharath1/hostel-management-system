@@ -1,0 +1,90 @@
+{% extends 'wardens/base.html' %}
+
+{% block title %}Generate Bills | HostelMate{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <div>
+        <h2>Generate Rent Bills</h2>
+        <p>Select residents with active bed allocations and create rent bills for a billing month.</p>
+    </div>
+    <a href="{% url 'warden_payment_list' %}" class="btn btn-outline-secondary">Back to Payments</a>
+</div>
+
+<div class="dashboard-panel p-3 p-md-4">
+    <form method="POST">
+        {% csrf_token %}
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <label for="billing_month" class="form-label">Billing Month</label>
+                <input type="month" id="billing_month" name="billing_month" class="form-control" required>
+            </div>
+            <div class="col-md-6">
+                <label for="due_date" class="form-label">Due Date (optional)</label>
+                <input type="date" id="due_date" name="due_date" class="form-control">
+                <small class="text-muted">Defaults to the 5th of the following month.</small>
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h5 class="mb-0">Currently Allocated Residents</h5>
+            <div class="d-flex gap-2">
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="selectAllResidents">Select all</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="clearResidents">Clear</button>
+            </div>
+        </div>
+
+        {% if allocations %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th><span class="visually-hidden">Select</span></th>
+                        <th>Resident</th>
+                        <th>Room / Bed</th>
+                        <th>Monthly Rent</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for allocation in allocations %}
+                    <tr>
+                        <td>
+                            <input class="form-check-input resident-bill-check" type="checkbox"
+                                   name="allocation_ids" value="{{ allocation.id }}"
+                                   id="allocation_{{ allocation.id }}">
+                        </td>
+                        <td>
+                            <label for="allocation_{{ allocation.id }}" class="mb-0">
+                                {{ allocation.resident.full_name|default:allocation.resident.username }}
+                            </label>
+                        </td>
+                        <td>{{ allocation.bed.room.room_number }} / {{ allocation.bed.bed_number }}</td>
+                        <td>₹{{ allocation.bed.monthly_rent|floatformat:2 }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="alert alert-light border mt-3">
+            Existing bills for the selected allocation and month will be skipped. Any payments already recorded against those bills will remain unchanged.
+        </div>
+        <button type="submit" class="btn btn-primary"
+                onclick="return confirm('Generate rent bills for the selected residents and month? Existing bills will be skipped.');">
+            <i class="fa-solid fa-file-circle-plus me-1"></i> Generate Selected Bills
+        </button>
+        {% else %}
+        <p class="text-muted mb-0">There are no active resident allocations to bill right now.</p>
+        {% endif %}
+    </form>
+</div>
+
+<script>
+    const residentChecks = document.querySelectorAll('.resident-bill-check');
+    document.getElementById('selectAllResidents')?.addEventListener('click', () => {
+        residentChecks.forEach(check => check.checked = true);
+    });
+    document.getElementById('clearResidents')?.addEventListener('click', () => {
+        residentChecks.forEach(check => check.checked = false);
+    });
+</script>
+{% endblock %}
