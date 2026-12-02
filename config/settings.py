@@ -190,7 +190,7 @@ PASSWORD_RESET_TIMEOUT = 3600  # reset links expire after one hour
 
 LANGUAGE_CODE = 'en-us'
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'Asia/Kolkata'
 
 USE_I18N = True
 
