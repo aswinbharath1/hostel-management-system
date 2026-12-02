@@ -12,6 +12,39 @@ from datetime import date
 from .models import ResidentCategory, ResidentCategoryField
 
 
+def validate_year_category_fields(category, post_data):
+    """Reject negative or non-integer values for configured year fields."""
+    errors = []
+
+    if not category:
+        return errors
+
+    for field in category.custom_fields.filter(is_active=True):
+        field_name = f"{field.field_key} {field.label}"
+        is_year_field = (
+            field.field_type.upper() == 'NUMBER'
+            and re.search(r'year|graduat', field_name, re.IGNORECASE)
+        )
+
+        if not is_year_field:
+            continue
+
+        value = post_data.get(field.field_key, '').strip()
+        if value:
+            try:
+                if not re.fullmatch(r'[0-9]+', value):
+                    raise ValueError
+                year_value = int(value)
+                if year_value < 0:
+                    raise ValueError
+            except (TypeError, ValueError):
+                errors.append(
+                    f'{field.label} must be a non-negative whole year.'
+                )
+
+    return errors
+
+
 # Create your views here.
 
 User = get_user_model()
@@ -32,6 +65,10 @@ def get_auth_context(initial_panel='', form_data=None):
                 'key': field.field_key,
                 'label': field.label,
                 'type': field.field_type.lower(),
+                'is_year': bool(
+                    field.field_type.upper() == 'NUMBER'
+                    and re.search(r'year|graduat', f'{field.field_key} {field.label}', re.IGNORECASE)
+                ),
             }
             for field in category.custom_fields.all()
             if field.is_active
@@ -101,6 +138,13 @@ def register_view(request):
             else:
                 try:
                     validate_password(password1)
+
+                    year_errors = validate_year_category_fields(
+                        category,
+                        request.POST
+                    )
+                    if year_errors:
+                        raise ValidationError(year_errors)
 
                     category_details = {}
 
@@ -225,6 +269,10 @@ def complete_profile(request):
                 'key': field.field_key,
                 'label': field.label,
                 'type': field.field_type.lower(),
+                'is_year': bool(
+                    field.field_type.upper() == 'NUMBER'
+                    and re.search(r'year|graduat', f'{field.field_key} {field.label}', re.IGNORECASE)
+                ),
             }
             for field in category.custom_fields.filter(is_active=True)
         ]
@@ -269,6 +317,10 @@ def complete_profile(request):
 
         if not category:
             errors.append('Please select a valid resident category.')
+        else:
+            errors.extend(
+                validate_year_category_fields(category, request.POST)
+            )
 
         if not errors:
             category_details = {}
@@ -332,6 +384,10 @@ def edit_profile(request):
                 'key': field.field_key,
                 'label': field.label,
                 'type': field.field_type.lower(),
+                'is_year': bool(
+                    field.field_type.upper() == 'NUMBER'
+                    and re.search(r'year|graduat', f'{field.field_key} {field.label}', re.IGNORECASE)
+                ),
             }
             for field in category.custom_fields.filter(is_active=True)
         ]
@@ -386,6 +442,10 @@ def edit_profile(request):
 
         if not category:
             errors.append('Your resident category is not set. Please contact hostel management.')
+        else:
+            errors.extend(
+                validate_year_category_fields(category, request.POST)
+            )
 
         if not errors:
             category_details = {}

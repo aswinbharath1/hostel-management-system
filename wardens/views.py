@@ -769,6 +769,108 @@ def review_accommodation_request(request, request_id):
 
 
 @login_required
+def generate_bills(request):
+    User = get_user_model()
+
+    if request.user.role != User.Role.WARDEN:
+        return redirect('auth')
+
+    active_allocations = Allocation.objects.filter(
+        is_active=True,
+        allocated_on__lte=timezone.localdate()
+    ).select_related(
+        'resident', 'bed', 'bed__room'
+    ).order_by('resident__full_name', 'resident__username')
+
+    if request.method == 'POST':
+        month_value = request.POST.get('billing_month', '').strip()
+        selected_ids = request.POST.getlist('allocation_ids')
+        due_date_value = request.POST.get('due_date', '').strip()
+
+        try:
+            if not month_value:
+                raise ValueError('Choose a billing month.')
+
+            year_text, month_text = month_value.split('-', 1)
+            year, month = int(year_text), int(month_text)
+            if month < 1 or month > 12 or year < 2000 or year > 2100:
+                raise ValueError('Choose a valid billing month.')
+
+            from calendar import monthrange
+            from datetime import date
+
+            period_start = date(year, month, 1)
+            period_end = date(year, month, monthrange(year, month)[1])
+
+            if due_date_value:
+                due_date = parse_date(due_date_value)
+                if not due_date:
+                    raise ValueError('Enter a valid due date.')
+            elif month == 12:
+                due_date = date(year + 1, 1, 5)
+            else:
+                due_date = date(year, month + 1, 5)
+
+            if not selected_ids:
+                raise ValueError('Select at least one currently allocated resident.')
+
+            allocations = active_allocations.filter(
+                id__in=selected_ids,
+                allocated_on__lte=period_end
+            )
+            if allocations.count() != len(set(selected_ids)):
+                raise ValueError(
+                    'One or more selected allocations are no longer active '
+                    'or did not yet exist during this billing period.'
+                )
+
+            created_count = 0
+            skipped_count = 0
+
+            with transaction.atomic():
+                locked_allocations = Allocation.objects.select_for_update().filter(
+                    is_active=True,
+                    id__in=selected_ids,
+                    allocated_on__lte=period_end
+                ).select_related('bed')
+                for allocation in locked_allocations:
+                    fee, created = Fee.objects.get_or_create(
+                        allocation=allocation,
+                        period_start=period_start,
+                        defaults={
+                            'period_end': period_end,
+                            'amount': allocation.bed.monthly_rent,
+                            'due_date': due_date,
+                        }
+                    )
+                    if created:
+                        created_count += 1
+                    else:
+                        skipped_count += 1
+
+            if created_count:
+                messages.success(
+                    request,
+                    f'Generated {created_count} bill(s).'
+                )
+            if skipped_count:
+                messages.info(
+                    request,
+                    f'Skipped {skipped_count} existing bill(s) to prevent duplicates; their payments were preserved.'
+                )
+            return redirect('warden_payment_list')
+
+        except (ValueError, TypeError, OverflowError) as error:
+            messages.error(request, str(error))
+
+    return render(
+        request,
+        'wardens/generate_bills.html',
+        {'allocations': active_allocations}
+    )
+
+
+@login_required
 def payment_list(request):
     User = get_user_model()
 
