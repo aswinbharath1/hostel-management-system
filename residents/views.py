@@ -19,6 +19,7 @@ from notices.models import Notice
 from django.db.models import Q
 import re
 from residents.models import VacateRequest, Attendance
+from notifications.services import notify_staff
 
 
 
@@ -325,6 +326,11 @@ def accommodation_request(request):
             try:
                 accommodation.full_clean()
                 accommodation.save()
+                notify_staff(
+                    'New accommodation request',
+                    f'{request.user.full_name or request.user.username} submitted an accommodation request.',
+                    '/wardens/accommodation-requests/'
+                )
 
                 messages.success(
                     request,
@@ -455,6 +461,11 @@ def resident_vacate_request(request):
             try:
                 vacate_request.full_clean()
                 vacate_request.save()
+                notify_staff(
+                    'New vacate request',
+                    f'{request.user.full_name or request.user.username} requested to vacate on {requested_date:%d %b %Y}.',
+                    '/wardens/vacate-requests/'
+                )
                 messages.success(request, 'Your vacate request has been sent to the Warden.')
                 return redirect('resident_vacate_request')
             except ValidationError as error:

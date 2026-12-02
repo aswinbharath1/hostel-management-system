@@ -4,7 +4,9 @@ from io import BytesIO
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
-from django.db.models import Count
+from django.db.models import Count, F, Sum
+from django.db.models.functions import Coalesce
+from decimal import Decimal
 from django.http import HttpResponse
 from django.shortcuts import render
 from django.utils import timezone
@@ -104,7 +106,6 @@ def _report_rows(kind, start, end, building_id, category_id, status):
     elif kind == "booking":
         headers = ["Resident", "Room type", "Requested check-in", "Expected check-out", "Status", "Created"]
         items = AccommodationRequest.objects.select_related("resident").order_by("-created_at")
-        items = _filter_dates(items, "created_at__date", start, end) if False else items
         if start:
             items = items.filter(created_at__date__gte=start)
         if end:
@@ -133,8 +134,36 @@ def _report_rows(kind, start, end, building_id, category_id, status):
         if category_id:
             items = items.filter(fee__allocation__resident__category_id=category_id)
         if status:
-            matching_fees = [fee.pk for fee in Fee.objects.all() if fee.status == status]
-            items = items.filter(fee_id__in=matching_fees)
+            today = timezone.localdate()
+            matching_fees = Fee.objects.annotate(
+                report_total_paid=Coalesce(
+                    Sum("payments__amount"),
+                    Decimal("0.00"),
+                )
+            )
+            if status == "PAID":
+                matching_fees = matching_fees.filter(
+                    report_total_paid__gte=F("amount")
+                )
+            elif status == "OVERDUE":
+                matching_fees = matching_fees.filter(
+                    report_total_paid__lt=F("amount"),
+                    due_date__lt=today,
+                )
+            elif status == "PARTIALLY_PAID":
+                matching_fees = matching_fees.filter(
+                    report_total_paid__gt=0,
+                    report_total_paid__lt=F("amount"),
+                    due_date__gte=today,
+                )
+            elif status == "PENDING":
+                matching_fees = matching_fees.filter(
+                    report_total_paid=0,
+                    due_date__gte=today,
+                )
+            else:
+                matching_fees = matching_fees.none()
+            items = items.filter(fee_id__in=matching_fees.values("pk"))
         for payment in items:
             fee = payment.fee
             rows.append([fee.allocation.resident.full_name or fee.allocation.resident.username,

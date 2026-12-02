@@ -6,6 +6,7 @@ from django.contrib.auth import get_user_model
 from django.shortcuts import get_object_or_404
 from .models import Complaint
 from notifications.models import Notification
+from notifications.services import notify_staff
 
 
 @login_required
@@ -32,11 +33,16 @@ def resident_complaints(request):
             )
 
         else:
-            Complaint.objects.create(
+            complaint = Complaint.objects.create(
                 resident=request.user,
                 facility=facility,
                 title=title,
                 description=description
+            )
+            notify_staff(
+                'New resident complaint',
+                f'{request.user.full_name or request.user.username} submitted: {complaint.title}',
+                '/complaints/manage/'
             )
 
             messages.success(
