@@ -33,14 +33,21 @@ def notify_resident(resident, title, message, link):
 
 
 def notify_residents_for_notice(notice):
-    """Notify residents only when a notice is published and active."""
-    if not notice.is_published or not notice.is_active:
+    """Notify eligible residents once per notice when it is published and active."""
+    if not notice.is_published or not notice.is_active or notice.is_expired:
         return
+
+    notice_link = reverse('notices:notice_detail', args=[notice.pk])
+    already_notified_ids = Notification.objects.filter(
+        link=notice_link,
+    ).values_list('recipient_id', flat=True)
 
     User = get_user_model()
     residents = User.objects.filter(
         is_active=True,
         role='RESIDENT',
+    ).exclude(
+        id__in=already_notified_ids,
     )
     if notice.target_category_id:
         residents = residents.filter(category_id=notice.target_category_id)
@@ -50,7 +57,7 @@ def notify_residents_for_notice(notice):
             recipient=resident,
             title=f'New notice: {notice.title}',
             message='A new hostel notice has been published.',
-            link=reverse('notices:notices_list'),
+            link=notice_link,
         )
         for resident in residents
     ])
