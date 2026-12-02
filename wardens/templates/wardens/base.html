@@ -206,38 +206,6 @@
 <script src="{% static 'wardens/js/dashboard.js' %}"></script>
 
 
-<script>
-(function () {
-    const bell = document.querySelector('.notification-link[data-count-url]');
-    if (!bell) return;
-    const updateUnread = async () => {
-        try {
-            const response = await fetch(bell.dataset.countUrl, {credentials: 'same-origin', headers: {'X-Requested-With': 'XMLHttpRequest'}});
-            if (!response.ok) return;
-            const data = await response.json();
-            const count = Number(data.count) || 0;
-            let badge = bell.querySelector('.notification-count');
-            if (count > 0) {
-                if (!badge) {
-                    badge = document.createElement('span');
-                    badge.className = 'notification-count';
-                    bell.appendChild(badge);
-                }
-                badge.textContent = count > 99 ? '99+' : String(count);
-                bell.classList.add('has-unread');
-            } else {
-                if (badge) badge.remove();
-                bell.classList.remove('has-unread');
-            }
-            bell.setAttribute('aria-label', count ? 'Notifications, ' + count + ' unread' : 'Notifications');
-        } catch (error) {
-            // Keep the last displayed count if the network is temporarily unavailable.
-        }
-    };
-    updateUnread();
-    window.setInterval(updateUnread, 30000);
-})();
-</script>
 
 
 <script>
