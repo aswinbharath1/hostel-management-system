@@ -32,8 +32,10 @@ def validate_year_category_fields(category, post_data):
         value = post_data.get(field.field_key, '').strip()
         if value:
             try:
+                if not re.fullmatch(r'[0-9]+', value):
+                    raise ValueError
                 year_value = int(value)
-                if year_value < 0 or str(year_value) != value:
+                if year_value < 0:
                     raise ValueError
             except (TypeError, ValueError):
                 errors.append(
