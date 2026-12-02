@@ -41,6 +41,10 @@ class ResidentProfileImageForm(forms.Form):
         if image.size > self.MAX_IMAGE_SIZE:
             raise forms.ValidationError("Profile image must be 5 MB or smaller.")
         image_format = getattr(getattr(image, "image", None), "format", None)
-        if image_format not in {"JPEG", "PNG", "WEBP"}:
+        extensions = {"JPEG": "jpg", "PNG": "png", "WEBP": "webp"}
+        if image_format not in extensions:
             raise forms.ValidationError("Please upload a JPG, PNG, or WebP image.")
+
+        # Ensure the stored filename extension matches the verified image bytes.
+        image.name = f"profile-image.{extensions[image_format]}"
         return image
