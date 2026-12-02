@@ -1,48 +1,37 @@
-
 from django import forms
-from django.contrib.auth import get_user_model
+from django.utils import timezone
 
 from .models import Visitor
 
-User = get_user_model()
 
+class ResidentVisitorRequestForm(forms.ModelForm):
+    expected_visit_at = forms.DateTimeField(
+        input_formats=['%Y-%m-%dT%H:%M'],
+        widget=forms.DateTimeInput(
+            format='%Y-%m-%dT%H:%M',
+            attrs={'type': 'datetime-local', 'class': 'form-control'}
+        ),
+        label='Expected visit date and time'
+    )
 
-class VisitorForm(forms.ModelForm):
     class Meta:
         model = Visitor
         fields = (
             'visitor_name',
-            'phone_number',
             'relationship',
-            'resident',
+            'phone_number',
             'purpose',
+            'expected_visit_at',
         )
-
         widgets = {
-            'visitor_name': forms.TextInput(attrs={
-                'class': 'form-control',
-                'placeholder': 'Enter visitor name',
-            }),
-            'phone_number': forms.TextInput(attrs={
-                'class': 'form-control',
-                'placeholder': 'Enter phone number',
-            }),
-            'relationship': forms.TextInput(attrs={
-                'class': 'form-control',
-                'placeholder': 'Father, Mother, Friend, etc.',
-            }),
-            'resident': forms.Select(attrs={
-                'class': 'form-select',
-            }),
-            'purpose': forms.TextInput(attrs={
-                'class': 'form-control',
-                'placeholder': 'Purpose of visit',
-            }),
+            'visitor_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Visitor full name'}),
+            'relationship': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Parent, sibling, friend, etc.'}),
+            'phone_number': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Visitor phone number'}),
+            'purpose': forms.Textarea(attrs={'class': 'form-control', 'rows': 2, 'placeholder': 'Purpose of visit'}),
         }
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-
-        self.fields['resident'].queryset = User.objects.filter(
-            role=User.Role.RESIDENT
-        ).order_by('username')
+    def clean_expected_visit_at(self):
+        value = self.cleaned_data['expected_visit_at']
+        if value <= timezone.now():
+            raise forms.ValidationError('Expected visit date and time must be in the future.')
+        return value
