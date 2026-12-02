@@ -264,6 +264,10 @@ def resident_profile(request):
                 'key': field.field_key,
                 'label': field.label,
                 'type': field.field_type.lower(),
+                'is_year': bool(
+                    field.field_type.upper() == 'NUMBER'
+                    and re.search(r'year|graduat', f'{field.field_key} {field.label}', re.IGNORECASE)
+                ),
             }
             for field in category.custom_fields.filter(is_active=True)
         ]
