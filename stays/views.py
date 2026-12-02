@@ -7,7 +7,7 @@ from django.views.decorators.http import require_POST
 
 from .forms import ResidentVisitorRequestForm
 from .models import Visitor
-from notifications.services import notify_staff
+from notifications.services import notify_staff, notify_resident
 
 User = get_user_model()
 
@@ -53,6 +53,12 @@ def visitor_review(request, visitor_id, decision):
     visitor.save(update_fields=['status', 'approved_by', 'reviewed_at', 'approval_note'])
 
     outcome = 'approved' if decision == 'approve' else 'rejected'
+    notify_resident(
+        visitor.resident,
+        f'Visitor request {outcome}',
+        f'{visitor.visitor_name} visitor request was {outcome}.',
+        '/stays/my-visitors/'
+    )
     messages.success(request, f'Request for {visitor.visitor_name} was {outcome}.')
     return redirect('stays:visitor_list')
 
