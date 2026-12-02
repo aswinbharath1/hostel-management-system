@@ -776,6 +776,18 @@ def review_accommodation_request(request, request_id):
     else:
         messages.error(request, 'Invalid action.')
 
+    if accommodation_request.status in (
+        AccommodationRequest.Status.APPROVED,
+        AccommodationRequest.Status.REJECTED,
+    ):
+        outcome = accommodation_request.get_status_display().lower()
+        notify_resident(
+            accommodation_request.resident,
+            f'Accommodation request {outcome}',
+            f'Your accommodation request was {outcome}.',
+            '/residents/accommodation-request/'
+        )
+
     return redirect(
         'warden_accommodation_request_detail',
         request_id=request_id
@@ -859,6 +871,12 @@ def generate_bills(request):
                     )
                     if created:
                         created_count += 1
+                        notify_resident(
+                            allocation.resident,
+                            'Rent bill available',
+                            f'Your rent bill for {period_start:%B %Y} is available. Amount: ₹{fee.amount}.',
+                            '/residents/rent-payments/'
+                        )
                     else:
                         skipped_count += 1
 
