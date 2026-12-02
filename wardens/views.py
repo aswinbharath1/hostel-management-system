@@ -32,6 +32,7 @@ from django.views.decorators.http import require_POST
 from django.db import transaction
 from payments.razorpay_service import get_razorpay_client
 from payments.services import record_verified_online_payment
+from notifications.services import notify_resident
 import json
 import hmac
 import hashlib
@@ -280,6 +281,13 @@ def allocate_bed(request):
                     )
                     create_first_month_fee(allocation)
 
+                notify_resident(
+                    resident,
+                    'Room allocation confirmed',
+                    f'You have been allocated room {bed.room.room_number}. Your stay is now active.',
+                    '/residents/my-room/'
+                )
+
                 messages.success(
                     request,
                     f'{resident.full_name or resident.username} '
@@ -487,6 +495,12 @@ def review_vacate_request(request, request_id):
     vacate_request.reviewed_by = request.user
     vacate_request.reviewed_at = timezone.now()
     vacate_request.save(update_fields=['status', 'reviewed_by', 'reviewed_at'])
+    notify_resident(
+        vacate_request.allocation.resident,
+        f'Vacate request {vacate_request.get_status_display().lower()}',
+        message,
+        '/residents/vacate-request/'
+    )
     messages.success(request, message)
     return redirect('warden_vacate_requests')
 
@@ -762,6 +776,18 @@ def review_accommodation_request(request, request_id):
     else:
         messages.error(request, 'Invalid action.')
 
+    if accommodation_request.status in (
+        AccommodationRequest.Status.APPROVED,
+        AccommodationRequest.Status.REJECTED,
+    ):
+        outcome = accommodation_request.get_status_display().lower()
+        notify_resident(
+            accommodation_request.resident,
+            f'Accommodation request {outcome}',
+            f'Your accommodation request was {outcome}.',
+            '/residents/accommodation-request/'
+        )
+
     return redirect(
         'warden_accommodation_request_detail',
         request_id=request_id
@@ -845,6 +871,12 @@ def generate_bills(request):
                     )
                     if created:
                         created_count += 1
+                        notify_resident(
+                            allocation.resident,
+                            'Rent bill available',
+                            f'Your rent bill for {period_start:%B %Y} is available. Amount: ₹{fee.amount}.',
+                            '/residents/rent-payments/'
+                        )
                     else:
                         skipped_count += 1
 
@@ -975,6 +1007,12 @@ def record_payment(request, fee_id):
                     notes=notes
                 )
 
+            notify_resident(
+                fee.allocation.resident,
+                'Rent payment received',
+                f'Payment of ₹{amount} was recorded for {fee.period_start:%B %Y}. Outstanding balance: ₹{fee.balance}.',
+                '/residents/rent-payments/'
+            )
             messages.success(request, 'Payment recorded successfully.')
             return redirect('warden_payment_list')
 

@@ -11,6 +11,7 @@ urlpatterns = [
     path('logout/', views.logout_view, name='logout_view'),
     path('complete-profile/', views.complete_profile, name='complete_profile'),
     path('edit-profile/', views.edit_profile, name='edit_profile'),
+    path('profile-image/<int:user_id>/', views.resident_profile_image, name='resident_profile_image'),
 
     path(
         'password-reset/',

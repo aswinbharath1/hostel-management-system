@@ -226,10 +226,13 @@
 
                 <!-- Notifications -->
                 <a href="{% url 'notification_list' %}"
-                   class="resident-notification-link"
-                   aria-label="Notifications">
+                   class="resident-notification-link notification-link {% if unread_notification_count %}has-unread{% endif %}"
+                   data-count-url="{% url 'notification_unread_count' %}"
+                   aria-label="Notifications{% if unread_notification_count %}, {{ unread_notification_count }} unread{% endif %}"
+                   title="Notifications">
 
-                    <i class="fa-regular fa-bell"></i>
+                    <i class="fa-regular fa-bell" aria-hidden="true"></i>
+                    {% if unread_notification_count %}<span class="notification-count">{% if unread_notification_count > 99 %}99+{% else %}{{ unread_notification_count }}{% endif %}</span>{% endif %}
 
                 </a>
 
@@ -238,8 +241,12 @@
                 <a href="{% url 'resident_profile' %}"
                    class="profile-dropdown resident-user-profile">
 
-                    <div class="resident-user-avatar">
-                        <i class="fa-solid fa-user"></i>
+                    <div class="resident-user-avatar{% if request.user.profile_image %} has-image{% endif %}">
+                        {% if request.user.profile_image %}
+                            <img src="{% url 'resident_profile_image' request.user.pk %}" alt="{{ request.user.full_name|default:'Resident' }} profile photo">
+                        {% else %}
+                            <i class="fa-solid fa-user" aria-hidden="true"></i>
+                        {% endif %}
                     </div>
 
                     <div class="resident-user-details">
@@ -309,6 +316,41 @@
 
 <!-- Dashboard JavaScript -->
 <script src="{% static 'residents/js/dashboard.js' %}"></script>
+
+
+<script>
+(function () {
+    const bell = document.querySelector('.resident-notification-link[data-count-url]');
+    if (!bell) return;
+    async function updateUnread() {
+        try {
+            const response = await fetch(bell.dataset.countUrl, {credentials: 'same-origin'});
+            if (!response.ok) return;
+            const data = await response.json();
+            const count = Number(data.count) || 0;
+            let badge = bell.querySelector('.notification-count');
+            if (count > 0) {
+                if (!badge) {
+                    badge = document.createElement('span');
+                    badge.className = 'notification-count';
+                    bell.appendChild(badge);
+                }
+                badge.textContent = count > 99 ? '99+' : String(count);
+                bell.classList.add('has-unread');
+            } else {
+                if (badge) badge.remove();
+                bell.classList.remove('has-unread');
+            }
+            bell.setAttribute('aria-label', count ? 'Notifications, ' + count + ' unread' : 'Notifications');
+        } catch (error) {
+            // Keep the last badge if the count endpoint is temporarily unavailable.
+        }
+    }
+    updateUnread();
+    window.setInterval(updateUnread, 30000);
+})();
+</script>
+
 
 </body>
 </html>

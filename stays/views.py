@@ -7,6 +7,7 @@ from django.views.decorators.http import require_POST
 
 from .forms import ResidentVisitorRequestForm
 from .models import Visitor
+from notifications.services import notify_staff, notify_resident
 
 User = get_user_model()
 
@@ -52,6 +53,12 @@ def visitor_review(request, visitor_id, decision):
     visitor.save(update_fields=['status', 'approved_by', 'reviewed_at', 'approval_note'])
 
     outcome = 'approved' if decision == 'approve' else 'rejected'
+    notify_resident(
+        visitor.resident,
+        f'Visitor request {outcome}',
+        f'{visitor.visitor_name} visitor request was {outcome}.',
+        '/stays/my-visitors/'
+    )
     messages.success(request, f'Request for {visitor.visitor_name} was {outcome}.')
     return redirect('stays:visitor_list')
 
@@ -67,6 +74,12 @@ def visitor_checkin(request, visitor_id):
     visitor.check_in_at = timezone.now()
     visitor.recorded_by = request.user
     visitor.save(update_fields=['status', 'check_in_at', 'recorded_by'])
+    notify_resident(
+        visitor.resident,
+        'Visitor checked in',
+        f'{visitor.visitor_name} has arrived and was checked in.',
+        '/stays/my-visitors/'
+    )
 
     messages.success(request, f'{visitor.visitor_name} has been checked in.')
     return redirect('stays:visitor_list')
@@ -82,6 +95,12 @@ def visitor_checkout(request, visitor_id):
     visitor.status = Visitor.Status.CHECKED_OUT
     visitor.check_out_at = timezone.now()
     visitor.save(update_fields=['status', 'check_out_at'])
+    notify_resident(
+        visitor.resident,
+        'Visitor checked out',
+        f'{visitor.visitor_name} has left and was checked out.',
+        '/stays/my-visitors/'
+    )
 
     messages.success(request, f'{visitor.visitor_name} has been checked out.')
     return redirect('stays:visitor_list')
@@ -106,6 +125,11 @@ def resident_visitor_history(request):
             visitor.reviewed_at = None
             visitor.recorded_by = None
             visitor.save()
+            notify_staff(
+                'New visitor request',
+                f'{request.user.full_name or request.user.username} requested a visitor: {visitor.visitor_name}.',
+                '/stays/visitors/'
+            )
             messages.success(request, 'Visitor request submitted. It is pending staff approval.')
             return redirect('stays:resident_visitor_history')
     else:

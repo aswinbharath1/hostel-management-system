@@ -1,3 +1,4 @@
+from django import forms
 from django.contrib.auth.forms import PasswordChangeForm, SetPasswordForm
 from django.utils.translation import gettext_lazy as _
 
@@ -27,3 +28,23 @@ class HostelMatePasswordChangeForm(PasswordPolicyFormMixin, PasswordChangeForm):
 
 class HostelMateSetPasswordForm(PasswordPolicyFormMixin, SetPasswordForm):
     pass
+
+
+class ResidentProfileImageForm(forms.Form):
+    MAX_IMAGE_SIZE = 5 * 1024 * 1024
+    profile_image = forms.ImageField(required=False)
+
+    def clean_profile_image(self):
+        image = self.cleaned_data.get("profile_image")
+        if not image:
+            return image
+        if image.size > self.MAX_IMAGE_SIZE:
+            raise forms.ValidationError("Profile image must be 5 MB or smaller.")
+        image_format = getattr(getattr(image, "image", None), "format", None)
+        extensions = {"JPEG": "jpg", "PNG": "png", "WEBP": "webp"}
+        if image_format not in extensions:
+            raise forms.ValidationError("Please upload a JPG, PNG, or WebP image.")
+
+        # Ensure the stored filename extension matches the verified image bytes.
+        image.name = f"profile-image.{extensions[image_format]}"
+        return image

@@ -1,40 +1,37 @@
 {% extends 'residents/base.html' %}
 
 {% block content %}
-<div class="container py-4">
-
-    <h2>Notifications</h2>
-    <p class="text-muted">Updates about your hostel account.</p>
-
-    {% for notification in notifications %}
-        <form method="post" action="{% url 'open_notification' notification.id %}" class="mb-3">
-            {% csrf_token %}
-            <button type="submit" class="card w-100 text-start text-dark {% if not notification.is_read %}border-primary{% endif %}" style="cursor:pointer;">
-                <div class="card-body">
-
-                    <div class="d-flex justify-content-between">
-                        <h5>{{ notification.title }}</h5>
-
-                        {% if not notification.is_read %}
-                            <span class="badge bg-primary">New</span>
-                        {% endif %}
-                    </div>
-
-                    <p class="mb-2">{{ notification.message }}</p>
-
-                    <small class="text-muted">
-                        {{ notification.created_at|date:"d M Y, h:i A" }}
-                    </small>
-
-                </div>
-            </button>
-        </form>
-
-    {% empty %}
-        <div class="alert alert-info">
-            You don't have any notifications yet.
+<section class="notification-center resident-notification-center container py-4">
+    <div class="notification-center-heading">
+        <div>
+            <span class="notification-center-eyebrow">RESIDENT PORTAL</span>
+            <h1>Notifications</h1>
+            <p>Important updates about your hostel stay and account.</p>
         </div>
-    {% endfor %}
+        <span class="notification-center-count">{{ unread_count }} unread</span>
+    </div>
 
-</div>
+    <div class="notification-center-list">
+        {% for notification in notifications %}
+            <form method="post" action="{% url 'open_notification' notification.id %}" class="notification-center-item-form">
+                {% csrf_token %}
+                <button type="submit" class="notification-center-item {% if not notification.is_read %}is-unread{% endif %}">
+                    <span class="notification-center-icon"><i class="fa-solid fa-bell"></i></span>
+                    <span class="notification-center-copy">
+                        <strong>{{ notification.title }}</strong>
+                        <span>{{ notification.message }}</span>
+                        <small>{{ notification.created_at|date:"d M Y, h:i A" }}</small>
+                    </span>
+                    {% if not notification.is_read %}<span class="notification-center-new">New</span>{% endif %}
+                </button>
+            </form>
+        {% empty %}
+            <div class="notification-center-empty">
+                <i class="fa-regular fa-bell-slash"></i>
+                <h3>You're all caught up</h3>
+                <p>New account and hostel updates will appear here.</p>
+            </div>
+        {% endfor %}
+    </div>
+</section>
 {% endblock %}
