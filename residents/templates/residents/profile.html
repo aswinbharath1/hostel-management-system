@@ -28,8 +28,12 @@
     <!-- Profile Overview -->
     <div class="profile-overview-card">
 
-        <div class="profile-avatar">
-            <i class="fa-solid fa-user"></i>
+        <div class="profile-avatar{% if request.user.profile_image %} has-image{% endif %}">
+            {% if request.user.profile_image %}
+                <img src="{% url 'resident_profile_image' request.user.pk %}" alt="{{ request.user.full_name|default:'Resident' }} profile photo">
+            {% else %}
+                <i class="fa-solid fa-user" aria-hidden="true"></i>
+            {% endif %}
         </div>
 
         <div class="profile-overview-info">
@@ -281,13 +285,36 @@
 
 
             <!-- Edit Profile Form -->
-            <form method="POST" action="{% url 'edit_profile' %}">
+            <form method="POST" action="{% url 'edit_profile' %}" enctype="multipart/form-data">
 
                 {% csrf_token %}
 
 
                 <div class="modal-body">
 
+                    <div class="profile-modal-section profile-photo-section">
+                        <h6 class="profile-section-title"><i class="fa-solid fa-camera"></i> Profile Photo</h6>
+                        <div class="profile-photo-editor">
+                            <div class="profile-photo-preview profile-avatar{% if request.user.profile_image %} has-image{% endif %}" id="profileImagePreview">
+                                {% if request.user.profile_image %}
+                                    <img src="{% url 'resident_profile_image' request.user.pk %}" alt="Current profile photo">
+                                {% else %}
+                                    <i class="fa-solid fa-user" aria-hidden="true"></i>
+                                {% endif %}
+                            </div>
+                            <div class="profile-photo-controls">
+                                <label class="form-label" for="profileImageInput">Upload photo</label>
+                                <input type="file" name="profile_image" id="profileImageInput" class="form-control" accept="image/jpeg,image/png,image/webp">
+                                <small class="profile-field-hint">JPG, PNG, or WebP. Maximum size: 5 MB.</small>
+                                {% if request.user.profile_image %}
+                                    <div class="form-check mt-2">
+                                        <input type="checkbox" name="clear_profile_image" value="on" id="clearProfileImage" class="form-check-input">
+                                        <label for="clearProfileImage" class="form-check-label">Remove current photo</label>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
 
                     <!-- Personal Information -->
                     <div class="profile-modal-section">
@@ -548,6 +575,31 @@
 
 
 
+<script>
+(function () {
+    const input = document.getElementById('profileImageInput');
+    const preview = document.getElementById('profileImagePreview');
+    const clearCheckbox = document.getElementById('clearProfileImage');
+    if (!input || !preview) return;
+    input.addEventListener('change', function () {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        if (clearCheckbox) clearCheckbox.checked = false;
+        const url = URL.createObjectURL(file);
+        preview.innerHTML = '';
+        const image = document.createElement('img');
+        image.alt = 'Selected profile photo preview';
+        image.src = url;
+        image.onload = function () { URL.revokeObjectURL(url); };
+        preview.appendChild(image);
+        preview.classList.add('has-image');
+    });
+    if (clearCheckbox) clearCheckbox.addEventListener('change', function () {
+        if (clearCheckbox.checked && input.files.length) input.value = '';
+    });
+})();
+</script>
+
 <!-- Category Fields Data -->
 {{ category_fields_data|json_script:"edit-category-fields-data" }}
 
@@ -665,5 +717,15 @@
 
 </script>
 
+
+
+{% if open_edit_modal %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const modalElement = document.getElementById('editProfileModal');
+        if (modalElement && window.bootstrap) bootstrap.Modal.getOrCreateInstance(modalElement).show();
+    });
+</script>
+{% endif %}
 
 {% endblock %}

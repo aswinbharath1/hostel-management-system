@@ -1,6 +1,16 @@
 
+import os
+import uuid
+
 from django.db import models
 from django.contrib.auth.models import AbstractUser, UserManager
+
+
+def resident_profile_image_upload_to(instance, filename):
+    extension = os.path.splitext(filename)[1].lower()
+    if extension not in {'.jpg', '.jpeg', '.png', '.webp'}:
+        extension = '.jpg'
+    return f'resident-profile-images/{instance.pk}/{uuid.uuid4().hex}{extension}'
 
 
 class CustomUserManager(UserManager):
@@ -114,6 +124,7 @@ class User(AbstractUser):
     )
 
     category_details = models.JSONField(default=dict, blank=True)
+    profile_image = models.ImageField(upload_to=resident_profile_image_upload_to, blank=True)
     profile_completed = models.BooleanField(default=False)
 
     objects = CustomUserManager()
