@@ -163,7 +163,7 @@
                 <button type="button" class="theme-toggle-btn" id="themeToggle" aria-label="Switch to dark mode" aria-pressed="false" title="Switch theme">
                     <i class="fa-solid fa-moon" aria-hidden="true"></i>
                 </button>
-                <a href="{% url 'notification_list' %}" class="notification-btn notification-link {% if unread_notification_count %}has-unread{% endif %}" aria-label="Notifications{% if unread_notification_count %}, {{ unread_notification_count }} unread{% endif %}" title="Notifications">
+                <a href="{% url 'notification_list' %}" class="notification-btn notification-link {% if unread_notification_count %}has-unread{% endif %}" data-count-url="{% url 'notification_unread_count' %}" aria-label="Notifications{% if unread_notification_count %}, {{ unread_notification_count }} unread{% endif %}" title="Notifications">
                     <i class="fa-solid fa-bell" aria-hidden="true"></i>
                     {% if unread_notification_count %}<span class="notification-count">{% if unread_notification_count > 99 %}99+{% else %}{{ unread_notification_count }}{% endif %}</span>{% endif %}
                 </a>
@@ -204,6 +204,40 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
 <script src="{% static 'wardens/js/dashboard.js' %}"></script>
+
+
+<script>
+(function () {
+    const bell = document.querySelector('.notification-link[data-count-url]');
+    if (!bell) return;
+    const updateUnread = async () => {
+        try {
+            const response = await fetch(bell.dataset.countUrl, {credentials: 'same-origin', headers: {'X-Requested-With': 'XMLHttpRequest'}});
+            if (!response.ok) return;
+            const data = await response.json();
+            const count = Number(data.count) || 0;
+            let badge = bell.querySelector('.notification-count');
+            if (count > 0) {
+                if (!badge) {
+                    badge = document.createElement('span');
+                    badge.className = 'notification-count';
+                    bell.appendChild(badge);
+                }
+                badge.textContent = count > 99 ? '99+' : String(count);
+                bell.classList.add('has-unread');
+            } else {
+                if (badge) badge.remove();
+                bell.classList.remove('has-unread');
+            }
+            bell.setAttribute('aria-label', count ? 'Notifications, ' + count + ' unread' : 'Notifications');
+        } catch (error) {
+            // Keep the last displayed count if the network is temporarily unavailable.
+        }
+    };
+    updateUnread();
+    window.setInterval(updateUnread, 30000);
+})();
+</script>
 
 </body>
 </html>
