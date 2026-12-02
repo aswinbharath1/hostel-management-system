@@ -5,13 +5,7 @@ from types import SimpleNamespace
 from unittest.mock import Mock
 
 from .views import validate_year_category_fields
-from types import SimpleNamespace
-from unittest.mock import Mock
-
-from .views import validate_year_category_fields
-
 from .password_validators import PasswordPolicyValidator
-
 
 class PasswordPolicyValidatorTests(SimpleTestCase):
     def setUp(self):
@@ -41,49 +35,6 @@ class PasswordPolicyValidatorTests(SimpleTestCase):
         validate_password("Hostel@123")
         with self.assertRaises(ValidationError):
             validate_password("hostel123")
-
-
-class ResidentYearFieldValidationTests(SimpleTestCase):
-    def setUp(self):
-        self.year_field = SimpleNamespace(
-            field_key='graduation_year',
-            label='Graduation Year',
-            field_type='NUMBER',
-        )
-        self.category = SimpleNamespace(
-            custom_fields=SimpleNamespace(
-                filter=Mock(return_value=[self.year_field])
-            )
-        )
-
-    def test_rejects_negative_year(self):
-        errors = validate_year_category_fields(
-            self.category,
-            {'graduation_year': '-2025'},
-        )
-        self.assertTrue(errors)
-
-    def test_accepts_non_negative_whole_year(self):
-        errors = validate_year_category_fields(
-            self.category,
-            {'graduation_year': '2025'},
-        )
-        self.assertEqual(errors, [])
-
-    def test_rejects_fractional_year(self):
-        errors = validate_year_category_fields(
-            self.category,
-            {'graduation_year': '2025.5'},
-        )
-        self.assertTrue(errors)
-
-    def test_empty_optional_year_is_allowed(self):
-        errors = validate_year_category_fields(
-            self.category,
-            {'graduation_year': ''},
-        )
-        self.assertEqual(errors, [])
-
 
 class ResidentYearFieldValidationTests(SimpleTestCase):
     def setUp(self):
