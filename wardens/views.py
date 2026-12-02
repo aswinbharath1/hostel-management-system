@@ -281,6 +281,13 @@ def allocate_bed(request):
                     )
                     create_first_month_fee(allocation)
 
+                notify_resident(
+                    resident,
+                    'Room allocation confirmed',
+                    f'You have been allocated room {bed.room.room_number}. Your stay is now active.',
+                    '/residents/my-room/'
+                )
+
                 messages.success(
                     request,
                     f'{resident.full_name or resident.username} '
