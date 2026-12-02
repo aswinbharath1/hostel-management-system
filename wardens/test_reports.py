@@ -32,7 +32,7 @@ class WardenReportAccessTests(TestCase):
         self.client.force_login(self.warden)
         response = self.client.get(reverse("warden_reports"))
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Reports &amp; exports")
+        self.assertContains(response, "Reports & exports")
 
     def test_csv_export_returns_attachment_for_valid_report(self):
         self.client.force_login(self.warden)
