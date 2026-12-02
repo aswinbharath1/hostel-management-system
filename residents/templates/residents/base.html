@@ -31,15 +31,21 @@
         <!-- Brand -->
         <div class="sidebar-brand resident-sidebar-brand">
 
-            <div class="resident-brand-logo">
-                <img src="{% static 'accounts/images/hostel_mate.png' %}"
-                     alt="HostelMate Logo"
-                     class="sidebar-logo">
-            </div>
+            <a href="{% url 'resident_dashboard' %}"
+               aria-label="HostelMate resident dashboard"
+               style="display:flex;align-items:center;gap:inherit;width:100%;color:inherit;text-decoration:none;">
 
-            <div class="resident-brand-text">
-                <span class="resident-brand-name">HostelMate</span>
-            </div>
+                <div class="resident-brand-logo">
+                    <img src="{% static 'accounts/images/hostel_mate.png' %}"
+                         alt="HostelMate Logo"
+                         class="sidebar-logo">
+                </div>
+
+                <div class="resident-brand-text">
+                    <span class="resident-brand-name">HostelMate</span>
+                </div>
+
+            </a>
 
         </div>
 
