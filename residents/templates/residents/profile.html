@@ -412,29 +412,12 @@
                                     Resident Category *
                                 </label>
 
-                                <select name="category"
-                                        id="editCategory"
-                                        class="form-select"
-                                        disabled>
+                                <input type="text"
+                                       class="form-control"
+                                       value="{{ request.user.category.name|default:'Not assigned' }}"
+                                       readonly
+                                       aria-label="Resident category">
 
-                                    <option value="">
-                                        Select Category
-                                    </option>
-
-                                    {% for category in categories %}
-
-                                        <option value="{{ category.id }}"
-                                            {% if request.user.category_id == category.id %}
-                                                selected
-                                            {% endif %}>
-
-                                            {{ category.name }}
-
-                                        </option>
-
-                                    {% endfor %}
-
-                                </select>
                                 <small class="form-text text-muted">Resident category changes are managed by hostel staff. Please contact the Warden or Admin if your category needs correction.</small>
 
                             </div>
@@ -583,8 +566,6 @@
         document.getElementById('saved-category-details').textContent
     );
 
-    const editCategory = document.getElementById('editCategory');
-
     const editCategoryContainer = document.getElementById(
         'editCategoryFields'
     );
@@ -594,7 +575,7 @@
 
     function showEditCategoryFields() {
 
-        const selectedCategory = editCategory.value;
+        const selectedCategory = originalCategoryId;
 
         editCategoryContainer.innerHTML = '';
 
@@ -634,6 +615,11 @@
 
                     input.type = 'number';
 
+                    if (field.is_year) {
+                        input.min = '0';
+                        input.step = '1';
+                    }
+
                 } else if (field.type === 'date') {
 
                     input.type = 'date';
@@ -672,12 +658,6 @@
 
 
     // Update category fields when the category changes.
-    editCategory.addEventListener(
-        'change',
-        showEditCategoryFields
-    );
-
-
     // Display fields when the page loads.
     showEditCategoryFields();
 
