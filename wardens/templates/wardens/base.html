@@ -208,11 +208,13 @@
 
 
 
+
+
 <script>
 (function () {
     const bell = document.querySelector('.notification-link[data-count-url]');
     if (!bell) return;
-    async function refreshUnreadCount() {
+    async function refreshUnread() {
         try {
             const response = await fetch(bell.dataset.countUrl, {credentials: 'same-origin'});
             if (!response.ok) return;
@@ -233,13 +235,12 @@
             }
             bell.setAttribute('aria-label', count ? 'Notifications, ' + count + ' unread' : 'Notifications');
         } catch (error) {
-            // Keep the current badge if the request temporarily fails.
+            // Keep the current badge during temporary network issues.
         }
     }
-    refreshUnreadCount();
-    window.setInterval(refreshUnreadCount, 30000);
+    refreshUnread();
+    window.setInterval(refreshUnread, 30000);
 })();
 </script>
-
 </body>
 </html>
