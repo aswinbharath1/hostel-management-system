@@ -281,6 +281,13 @@ def allocate_bed(request):
                     )
                     create_first_month_fee(allocation)
 
+                notify_resident(
+                    resident,
+                    'Room allocation confirmed',
+                    f'You have been allocated room {bed.room.room_number}. Your stay is now active.',
+                    '/residents/my-room/'
+                )
+
                 messages.success(
                     request,
                     f'{resident.full_name or resident.username} '
@@ -769,6 +776,18 @@ def review_accommodation_request(request, request_id):
     else:
         messages.error(request, 'Invalid action.')
 
+    if accommodation_request.status in (
+        AccommodationRequest.Status.APPROVED,
+        AccommodationRequest.Status.REJECTED,
+    ):
+        outcome = accommodation_request.get_status_display().lower()
+        notify_resident(
+            accommodation_request.resident,
+            f'Accommodation request {outcome}',
+            f'Your accommodation request was {outcome}.',
+            '/residents/accommodation-request/'
+        )
+
     return redirect(
         'warden_accommodation_request_detail',
         request_id=request_id
@@ -852,6 +871,12 @@ def generate_bills(request):
                     )
                     if created:
                         created_count += 1
+                        notify_resident(
+                            allocation.resident,
+                            'Rent bill available',
+                            f'Your rent bill for {period_start:%B %Y} is available. Amount: ₹{fee.amount}.',
+                            '/residents/rent-payments/'
+                        )
                     else:
                         skipped_count += 1
 
@@ -982,6 +1007,12 @@ def record_payment(request, fee_id):
                     notes=notes
                 )
 
+            notify_resident(
+                fee.allocation.resident,
+                'Rent payment received',
+                f'Payment of ₹{amount} was recorded for {fee.period_start:%B %Y}. Outstanding balance: ₹{fee.balance}.',
+                '/residents/rent-payments/'
+            )
             messages.success(request, 'Payment recorded successfully.')
             return redirect('warden_payment_list')
 

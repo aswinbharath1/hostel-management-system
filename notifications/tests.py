@@ -1,4 +1,7 @@
+from datetime import timedelta
+
 from django.contrib.auth import get_user_model
+from django.utils import timezone
 from django.test import TestCase
 
 from accounts.models import ResidentCategory
@@ -76,3 +79,34 @@ class NotificationDeliveryTests(TestCase):
         notify_residents_for_notice(notice)
 
         self.assertEqual(Notification.objects.count(), 0)
+
+    def test_published_notice_only_notifies_each_resident_once(self):
+        resident = self.create_user('notice-resident-once', User.Role.RESIDENT)
+        notice = Notice.objects.create(
+            title='One-time notice',
+            message='Notice content',
+            is_published=True,
+            is_active=True,
+        )
+
+        notify_residents_for_notice(notice)
+        notify_residents_for_notice(notice)
+
+        self.assertEqual(
+            Notification.objects.filter(recipient=resident).count(),
+            1,
+        )
+
+    def test_expired_notice_does_not_notify_residents(self):
+        resident = self.create_user('notice-resident-expired', User.Role.RESIDENT)
+        notice = Notice.objects.create(
+            title='Expired notice',
+            message='Old notice',
+            is_published=True,
+            is_active=True,
+            expires_at=timezone.now() - timedelta(days=1),
+        )
+
+        notify_residents_for_notice(notice)
+
+        self.assertFalse(Notification.objects.filter(recipient=resident).exists())

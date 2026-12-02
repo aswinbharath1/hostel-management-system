@@ -74,6 +74,12 @@ def visitor_checkin(request, visitor_id):
     visitor.check_in_at = timezone.now()
     visitor.recorded_by = request.user
     visitor.save(update_fields=['status', 'check_in_at', 'recorded_by'])
+    notify_resident(
+        visitor.resident,
+        'Visitor checked in',
+        f'{visitor.visitor_name} has arrived and was checked in.',
+        '/stays/my-visitors/'
+    )
 
     messages.success(request, f'{visitor.visitor_name} has been checked in.')
     return redirect('stays:visitor_list')
@@ -89,6 +95,12 @@ def visitor_checkout(request, visitor_id):
     visitor.status = Visitor.Status.CHECKED_OUT
     visitor.check_out_at = timezone.now()
     visitor.save(update_fields=['status', 'check_out_at'])
+    notify_resident(
+        visitor.resident,
+        'Visitor checked out',
+        f'{visitor.visitor_name} has left and was checked out.',
+        '/stays/my-visitors/'
+    )
 
     messages.success(request, f'{visitor.visitor_name} has been checked out.')
     return redirect('stays:visitor_list')

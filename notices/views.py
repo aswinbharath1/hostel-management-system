@@ -8,6 +8,7 @@ from django.views.decorators.http import require_POST
 
 from .models import Notice
 from .forms import NoticeForm
+from notifications.services import notify_residents_for_notice
 
 
 def can_manage_notices(user):
@@ -95,6 +96,7 @@ def notice_create(request):
             notice = form.save(commit=False)
             notice.created_by = request.user
             notice.save()
+            notify_residents_for_notice(notice)
 
             messages.success(
                 request,
@@ -123,7 +125,10 @@ def notice_edit(request, notice_id):
         form = NoticeForm(request.POST, instance=notice)
 
         if form.is_valid():
-            form.save()
+            was_published = notice.is_published and notice.is_active
+            notice = form.save()
+            if not was_published and notice.is_published and notice.is_active:
+                notify_residents_for_notice(notice)
 
             messages.success(
                 request,
