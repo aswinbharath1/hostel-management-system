@@ -32,6 +32,7 @@ from django.views.decorators.http import require_POST
 from django.db import transaction
 from payments.razorpay_service import get_razorpay_client
 from payments.services import record_verified_online_payment
+from notifications.services import notify_resident
 import json
 import hmac
 import hashlib
@@ -487,6 +488,12 @@ def review_vacate_request(request, request_id):
     vacate_request.reviewed_by = request.user
     vacate_request.reviewed_at = timezone.now()
     vacate_request.save(update_fields=['status', 'reviewed_by', 'reviewed_at'])
+    notify_resident(
+        vacate_request.allocation.resident,
+        f'Vacate request {vacate_request.get_status_display().lower()}',
+        message,
+        '/residents/vacate-request/'
+    )
     messages.success(request, message)
     return redirect('warden_vacate_requests')
 
